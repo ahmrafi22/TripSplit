@@ -32,9 +32,24 @@ export default function TripDetailPage() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [fetching, setFetching] = useState(true);
 
+  const refreshTripData = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/trips/${tripId}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      setTrip(data.trip);
+      setMembers(data.members || []);
+      setExpenses(data.expenses || []);
+    } catch { /* ignore */ }
+  }, [tripId]);
+
   useEffect(() => {
     const supabase = createClient();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let cancelled = false;
+
     supabase.auth.getUser().then(({ data }) => {
+      if (cancelled) return;
       if (!data.user) {
         router.replace('/join');
         return;
@@ -47,36 +62,25 @@ export default function TripDetailPage() {
       });
       setLoading(false);
       fetchTripData();
+
+      channel = supabase
+        .channel(`trip-${tripId}`)
+        .on('postgres_changes',
+          { event: '*', schema: 'public', table: 'expenses', filter: `trip_id=eq.${tripId}` },
+          (payload) => { console.log('realtime expenses', payload); refreshTripData(); }
+        )
+        .on('postgres_changes',
+          { event: '*', schema: 'public', table: 'trip_members', filter: `trip_id=eq.${tripId}` },
+          (payload) => { console.log('realtime members', payload); refreshTripData(); }
+        )
+        .subscribe((status) => console.log('realtime status', status));
     });
-  }, [router, tripId]);
 
-  useEffect(() => {
-    const supabase = createClient();
-    const channel = supabase
-      .channel(`trip-${tripId}`)
-      .on('postgres_changes',
-        { event: '*', schema: 'public', table: 'expenses', filter: `trip_id=eq.${tripId}` },
-        () => refreshTripData()
-      )
-      .on('postgres_changes',
-        { event: '*', schema: 'public', table: 'trip_members', filter: `trip_id=eq.${tripId}` },
-        () => refreshTripData()
-      )
-      .subscribe();
-
-    return () => { supabase.removeChannel(channel); };
-  }, [tripId, refreshTripData]);
-
-  const refreshTripData = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/trips/${tripId}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      setTrip(data.trip);
-      setMembers(data.members || []);
-      setExpenses(data.expenses || []);
-    } catch { /* ignore */ }
-  }, [tripId]);
+    return () => {
+      cancelled = true;
+      if (channel) supabase.removeChannel(channel);
+    };
+  }, [router, tripId, refreshTripData]);
 
   async function fetchTripData() {
     setFetching(true);
