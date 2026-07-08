@@ -1,6 +1,60 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/backend/lib/supabase/server';
 
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  // Verify user is a member of this trip
+  const { data: membership } = await supabase
+    .from('trip_members')
+    .select('id')
+    .eq('trip_id', id)
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (!membership) {
+    return NextResponse.json({ error: 'Not a member of this trip' }, { status: 403 });
+  }
+
+  // Get all expense IDs for this trip
+  const { data: expenseRows } = await supabase
+    .from('expenses')
+    .select('id')
+    .eq('trip_id', id);
+
+  const expenseIds = (expenseRows || []).map((e: any) => e.id);
+
+  // Delete expense_splits for these expenses
+  if (expenseIds.length > 0) {
+    await supabase.from('expense_splits').delete().in('expense_id', expenseIds);
+    await supabase.from('expense_payers').delete().in('expense_id', expenseIds);
+  }
+
+  // Delete expenses
+  await supabase.from('expenses').delete().eq('trip_id', id);
+
+  // Delete trip_members
+  await supabase.from('trip_members').delete().eq('trip_id', id);
+
+  // Delete the trip itself
+  const { error: dErr } = await supabase.from('trips').delete().eq('id', id);
+
+  if (dErr) {
+    return NextResponse.json({ error: dErr.message }, { status: 500 });
+  }
+
+  return NextResponse.json({ success: true });
+}
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }

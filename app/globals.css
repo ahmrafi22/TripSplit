@@ -1626,10 +1626,20 @@ input:focus {
   cursor: pointer;
   margin-top: 6px;
   box-shadow: var(--shadow-fab);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
 }
 
 .submit-btn:active {
   transform: scale(0.98);
+}
+
+.submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .error-msg {
@@ -2136,13 +2146,8 @@ input:focus {
 .trip-card {
   display: flex;
   align-items: center;
-  padding: 16px;
   background: #F5F9F7;
   border-radius: 12px;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  width: 100%;
   transition: background .15s;
 }
 
@@ -2150,9 +2155,59 @@ input:focus {
   background: #EDF4F1;
 }
 
+.trip-card-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+}
+
 .trip-card-body {
   flex: 1;
   min-width: 0;
+}
+
+.trip-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 14px;
+  flex-shrink: 0;
+}
+
+.trip-card-arrow {
+  color: #A0BDB6;
+  flex-shrink: 0;
+}
+
+.trip-card-delete {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(229, 62, 62, 0.08);
+  color: #E53E3E;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+.trip-card-delete:hover {
+  background: rgba(229, 62, 62, 0.15);
+  color: #C53030;
+}
+
+.trip-card-delete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .trip-card-name {
@@ -2175,11 +2230,6 @@ input:focus {
   font-weight: 600;
   color: #22B8A6;
   letter-spacing: 1px;
-}
-
-.trip-card-arrow {
-  color: #A0BDB6;
-  flex-shrink: 0;
 }
 
 .code-reveal {

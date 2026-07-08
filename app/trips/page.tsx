@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/backend/lib/supabase/client';
 import { TripRow } from '@/lib/types';
 import { PiSquareSplitHorizontalFill } from 'react-icons/pi';
-import { FiPlus, FiLogIn, FiCopy, FiCheck, FiLoader } from 'react-icons/fi';
+import { FiPlus, FiLogIn, FiCopy, FiCheck, FiLoader, FiTrash2 } from 'react-icons/fi';
 import { initials } from '@/lib/helpers';
 import RandomLetterSwap from '@/components/RandomLetterSwap';
 
@@ -23,6 +23,7 @@ export default function TripsPage() {
   const [error, setError] = useState('');
   const [createdCode, setCreatedCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
 
   useEffect(() => {
     const supabase = createClient();
@@ -112,6 +113,21 @@ export default function TripsPage() {
     navigator.clipboard.writeText(code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  async function handleDelete(tripId: string, tripName: string) {
+    if (!confirm(`Delete "${tripName}" and all its expenses? This cannot be undone.`)) return;
+    setDeleting(tripId);
+    try {
+      const res = await fetch(`/api/trips/${tripId}`, { method: 'DELETE' });
+      if (res.ok) {
+        setTrips((prev) => prev.filter((t) => t.id !== tripId));
+      }
+    } catch {
+      // ignore
+    } finally {
+      setDeleting(null);
+    }
   }
 
   if (loading) {
@@ -214,22 +230,37 @@ export default function TripsPage() {
               </div>
             ) : (
               trips.map((trip) => (
-                <button
-                  key={trip.id}
-                  className="trip-card"
-                  onClick={() => router.push(`/trips/${trip.id}`)}
-                >
-                  <div className="trip-card-body">
-                    <div className="trip-card-name">{trip.name}</div>
-                    <div className="trip-card-meta">
-                      <span className="trip-card-code">{trip.code}</span>
-                      <span>{trip.member_count} member{trip.member_count !== 1 ? 's' : ''}</span>
+                <div key={trip.id} className="trip-card">
+                  <button
+                    className="trip-card-main"
+                    onClick={() => router.push(`/trips/${trip.id}`)}
+                  >
+                    <div className="trip-card-body">
+                      <div className="trip-card-name">{trip.name}</div>
+                      <div className="trip-card-meta">
+                        <span className="trip-card-code">{trip.code}</span>
+                        <span>{trip.member_count} member{trip.member_count !== 1 ? 's' : ''}</span>
+                      </div>
                     </div>
+                  </button>
+                  <div className="trip-card-actions">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="trip-card-arrow">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                    <button
+                      className="trip-card-delete"
+                      onClick={(e) => { e.stopPropagation(); handleDelete(trip.id, trip.name); }}
+                      disabled={deleting === trip.id}
+                      title="Delete trip"
+                    >
+                      {deleting === trip.id ? (
+                        <FiLoader size={14} className="spin" />
+                      ) : (
+                        <FiTrash2 size={14} />
+                      )}
+                    </button>
                   </div>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="trip-card-arrow">
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
-                </button>
+                </div>
               ))
             )}
           </div>

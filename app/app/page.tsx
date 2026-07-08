@@ -47,7 +47,7 @@ export default function AppPage() {
     });
   }, [router]);
 
-  const handleAddExpense = useCallback((expense: Expense) => {
+  const handleAddExpense = useCallback(async (expense: Expense) => {
     setExpenses((prev) => [...prev, expense]);
     setSheetOpen(false);
   }, []);

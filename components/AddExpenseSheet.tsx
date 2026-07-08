@@ -5,7 +5,7 @@ import { Member, ExpenseForm, CategoryKey, Expense } from '@/lib/types';
 import { CATEGORIES } from '@/lib/constants';
 import { money, initials } from '@/lib/helpers';
 import { newForm } from '@/lib/data';
-import { FiX } from 'react-icons/fi';
+import { FiX, FiLoader } from 'react-icons/fi';
 import Avatar from './Avatar';
 import CategoryIcon from './CategoryIcon';
 
@@ -46,7 +46,7 @@ interface AddExpenseSheetProps {
   open: boolean;
   members: Member[];
   onClose: () => void;
-  onSubmit: (expense: Expense) => void;
+  onSubmit: (expense: Expense) => Promise<void>;
 }
 
 export default function AddExpenseSheet({
@@ -57,6 +57,7 @@ export default function AddExpenseSheet({
 }: AddExpenseSheetProps) {
   const [form, setForm] = useState<ExpenseForm>(() => newForm(members));
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -99,7 +100,7 @@ export default function AddExpenseSheet({
     }
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
     const total = parseFloat(form.amount);
     const title = form.title.trim() || suggestions[Math.floor(Math.random() * suggestions.length)];
     if (!total || total <= 0) {
@@ -132,15 +133,20 @@ export default function AddExpenseSheet({
       }
     }
 
-    onSubmit({
-      id: 'e' + Date.now(),
-      title,
-      category: form.category,
-      amount: total,
-      ts: Date.now(),
-      payers,
-      split: form.splitIds,
-    });
+    setSubmitting(true);
+    try {
+      await onSubmit({
+        id: 'e' + Date.now(),
+        title,
+        category: form.category,
+        amount: total,
+        ts: Date.now(),
+        payers,
+        split: form.splitIds,
+      });
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const multiPayer = form.payerIds.length > 1;
@@ -283,8 +289,12 @@ export default function AddExpenseSheet({
         </div>
 
         {error && <div className="error-msg">{error}</div>}
-        <button className="submit-btn" onClick={handleSubmit}>
-          Add Expense
+        <button className="submit-btn" onClick={handleSubmit} disabled={submitting}>
+          {submitting ? (
+            <FiLoader size={16} className="spin" />
+          ) : (
+            'Add Expense'
+          )}
         </button>
       </div>
     </div>
