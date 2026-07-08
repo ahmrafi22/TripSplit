@@ -31,7 +31,7 @@ export interface CategoryInfo {
   bg: string;
 }
 
-export type Page = 'dashboard' | 'settle';
+export type Page = 'dashboard' | 'settle' | 'profile';
 
 export interface ExpenseForm {
   title: string;

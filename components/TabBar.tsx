@@ -1,30 +1,32 @@
 'use client';
 
 import { Page } from '@/lib/types';
-import { FiHome, FiDollarSign } from 'react-icons/fi';
+import { FiHome, FiDollarSign, FiUser } from 'react-icons/fi';
 
 interface TabBarProps {
   active: Page;
   onChange: (page: Page) => void;
 }
 
+const tabs: { page: Page; icon: React.ReactNode; label: string }[] = [
+  { page: 'dashboard', icon: <FiHome size={20} />, label: 'Trip' },
+  { page: 'settle', icon: <FiDollarSign size={20} />, label: 'Settle' },
+  { page: 'profile', icon: <FiUser size={20} />, label: 'Profile' },
+];
+
 export default function TabBar({ active, onChange }: TabBarProps) {
   return (
-    <div className="tabbar">
-      <button
-        className={`tab ${active === 'dashboard' ? 'active' : ''}`}
-        onClick={() => onChange('dashboard')}
-      >
-        <FiHome size={20} />
-        <span>Trip</span>
-      </button>
-      <button
-        className={`tab ${active === 'settle' ? 'active' : ''}`}
-        onClick={() => onChange('settle')}
-      >
-        <FiDollarSign size={20} />
-        <span>Settle Up</span>
-      </button>
-    </div>
+    <nav className="tabbar">
+      {tabs.map((t) => (
+        <button
+          key={t.page}
+          className={`tab ${active === t.page ? 'active' : ''}`}
+          onClick={() => onChange(t.page)}
+        >
+          <span className="tab-icon">{t.icon}</span>
+          <span className="tab-label">{t.label}</span>
+        </button>
+      ))}
+    </nav>
   );
 }
