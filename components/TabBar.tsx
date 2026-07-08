@@ -1,7 +1,8 @@
 'use client';
 
 import { Page } from '@/lib/types';
-import { FiHome, FiDollarSign, FiUser, FiArrowLeft } from 'react-icons/fi';
+import { FiDollarSign, FiUser, FiArrowLeft } from 'react-icons/fi';
+import { BiTrip } from 'react-icons/bi';
 
 interface TabBarProps {
   active: Page;
@@ -10,7 +11,7 @@ interface TabBarProps {
 }
 
 const tabs: { page: Page; icon: React.ReactNode; label: string }[] = [
-  { page: 'dashboard', icon: <FiHome size={20} />, label: 'Trip' },
+  { page: 'dashboard', icon: <BiTrip size={20} />, label: 'Trip' },
   { page: 'settle', icon: <FiDollarSign size={20} />, label: 'Settle' },
   { page: 'profile', icon: <FiUser size={20} />, label: 'Profile' },
 ];

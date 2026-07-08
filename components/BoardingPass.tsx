@@ -14,7 +14,7 @@ interface BoardingPassProps {
 
 export default function BoardingPass({ tripName, members, expenses }: BoardingPassProps) {
   const spent = totalSpent(expenses);
-  const avgExp = expenses.length > 0 ? Math.round(spent / expenses.length) : 0;
+  const avgExp = members.length > 0 ? Math.round(spent / members.length) : 0;
 
   // Start from 0 so NumberFlow spins up to the real value on mount
   const [mounted, setMounted] = useState(false);
@@ -59,7 +59,7 @@ export default function BoardingPass({ tripName, members, expenses }: BoardingPa
           </div>
           <div className="stat-tile">
             <div className="stat-val">{avgExp.toLocaleString('en-US')}</div>
-            <div className="stat-label">Avg/Exp</div>
+            <div className="stat-label">Per Person</div>
           </div>
         </div>
 

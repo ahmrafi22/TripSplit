@@ -5,7 +5,8 @@ import { CATEGORIES } from '@/lib/constants';
 import { money, relTime } from '@/lib/helpers';
 import { MiniAvatar } from './Avatar';
 import CategoryIcon from './CategoryIcon';
-import { FiEdit2, FiTrash2, FiLoader } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiLoader, FiUserCheck } from 'react-icons/fi';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface ExpenseCardProps {
   expense: Expense;
@@ -38,7 +39,10 @@ export default function ExpenseCard({ expense, members, expanded, onToggle, user
         </div>
         <div className="exp-body">
           <div className="exp-top">
-            <div className="exp-title">{expense.title}</div>
+            <div className="exp-title">
+              {expense.title}
+              {isOwner && <span className="you-dot" />}
+            </div>
             <div className="exp-amount">{money(expense.amount)}</div>
           </div>
           <div className="exp-meta">
@@ -63,52 +67,56 @@ export default function ExpenseCard({ expense, members, expanded, onToggle, user
             <span className="exp-time-inline">{relTime(expense.ts)}</span>
           </div>
 
-          {expanded && (
-            <div className="exp-details">
-              <div className="exp-detail-section">
-                <div className="exp-detail-label">Paid by</div>
-                {payers.map((p) => (
-                  <div key={p.member.id} className="exp-detail-row">
-                    <div className="exp-detail-person">
-                      <MiniAvatar member={p.member} />
-                      <span>{p.member.name}</span>
-                    </div>
-                    <span className="exp-detail-amount">{money(p.amount)}</span>
-                  </div>
-                ))}
-                <div className="exp-detail-total-row">
-                  <span className="exp-detail-total-label">Total</span>
-                  <span className="exp-detail-total-amount">{money(expense.amount)}</span>
-                </div>
-              </div>
-              <div className="exp-detail-section">
-                <div className="exp-detail-label">Split between</div>
-                <div className="exp-detail-split">
-                  {splitMembers.map((m) => (
-                    <div key={m.id} className="exp-detail-chip">
-                      <MiniAvatar member={m} />
-                      <span>{m.name}</span>
+          <AnimatePresence>
+            {expanded && (
+              <motion.div
+                className="exp-details"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.25, ease: [0.44, 0, 0.56, 1] }}
+              >
+                <div className="exp-detail-section">
+                  <div className="exp-detail-label">Paid by</div>
+                  {payers.map((p) => (
+                    <div key={p.member.id} className="exp-detail-row">
+                      <div className="exp-detail-person">
+                        <MiniAvatar member={p.member} />
+                        <span>{p.member.name}</span>
+                      </div>
+                      <span className="exp-detail-amount">{money(p.amount)}</span>
                     </div>
                   ))}
-                  <span className="exp-detail-per-person">
-                    {money(expense.amount / splitMembers.length)} each
-                  </span>
                 </div>
-              </div>
-              {isOwner && (
-                <div className="exp-actions">
-                  <button className="exp-action-btn" onClick={(e) => { e.stopPropagation(); onEdit?.(expense); }}>
-                    <FiEdit2 size={14} />
-                    Edit
-                  </button>
-                  <button className="exp-action-btn exp-action-btn--delete" onClick={(e) => { e.stopPropagation(); onDelete?.(expense); }} disabled={deleting}>
-                    {deleting ? <FiLoader size={14} className="spin" /> : <FiTrash2 size={14} />}
-                    Delete
-                  </button>
+                <div className="exp-detail-section">
+                  <div className="exp-detail-label">Split between</div>
+                  <div className="exp-detail-split">
+                    {splitMembers.map((m) => (
+                      <div key={m.id} className="exp-detail-chip">
+                        <MiniAvatar member={m} />
+                        <span>{m.name}</span>
+                      </div>
+                    ))}
+                    <span className="exp-detail-per-person">
+                      {money(expense.amount / splitMembers.length)} each
+                    </span>
+                  </div>
                 </div>
-              )}
-            </div>
-          )}
+                {isOwner && (
+                  <div className="exp-actions">
+                    <button className="exp-action-btn" onClick={(e) => { e.stopPropagation(); onEdit?.(expense); }}>
+                      <FiEdit2 size={14} />
+                      Edit
+                    </button>
+                    <button className="exp-action-btn exp-action-btn--delete" onClick={(e) => { e.stopPropagation(); onDelete?.(expense); }} disabled={deleting}>
+                      {deleting ? <FiLoader size={14} className="spin" /> : <FiTrash2 size={14} />}
+                      Delete
+                    </button>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Page, Expense, Member, TripRow } from '@/lib/types';
 import { createClient } from '@/backend/lib/supabase/client';
 import TopBar from '@/components/TopBar';
@@ -27,6 +28,7 @@ export default function TripDetailPage() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState<Page>('dashboard');
+  const [direction, setDirection] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [trip, setTrip] = useState<TripRow | null>(null);
@@ -34,6 +36,15 @@ export default function TripDetailPage() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [fetching, setFetching] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const pageOrder: Page[] = useMemo(() => ['dashboard', 'settle', 'profile'], []);
+
+  const handlePageChange = useCallback((newPage: Page) => {
+    const oldIdx = pageOrder.indexOf(page);
+    const newIdx = pageOrder.indexOf(newPage);
+    setDirection(newIdx > oldIdx ? 1 : -1);
+    setPage(newPage);
+  }, [page, pageOrder]);
 
   const fetchTripData = useCallback(async () => {
     setFetching(true);
@@ -214,34 +225,50 @@ export default function TripDetailPage() {
     <div className="frame">
       <div className="app">
         <TopBar lastUpdate={latestUpdate} avatarUrl={user?.avatar_url} userName={user?.name} />
-        <div className="scroll">
-          {page === 'dashboard' ? (
-            <DashboardPage
-              tripName={trip.name}
-              members={patchedMembers}
-              expenses={expenses}
-              onAddExpense={() => setSheetOpen(true)}
-              userId={user?.id}
-              onEditExpense={handleEditExpense}
-              onDeleteExpense={handleDeleteExpense}
-              deletingId={deletingId}
-            />
-          ) : page === 'settle' ? (
-            <SettlePage members={patchedMembers} expenses={expenses} />
-          ) : (
-            <ProfilePage
-              members={patchedMembers}
-              expenses={expenses}
-              user={user!}
-              onAvatarChange={(url) => {
-                setUser((u) => u ? { ...u, avatar_url: url } : u);
-                refreshTripData();
+        <div className="scroll" style={{ overflowX: 'hidden' }}>
+          <AnimatePresence mode="popLayout" custom={direction}>
+            <motion.div
+              key={page}
+              custom={direction}
+              variants={{
+                enter: (dir: number) => ({ x: dir > 0 ? '30%' : '-30%', opacity: 0 }),
+                center: { x: 0, opacity: 1 },
+                exit: (dir: number) => ({ x: dir > 0 ? '-30%' : '30%', opacity: 0 }),
               }}
-            />
-          )}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.2, ease: 'easeInOut' }}
+            >
+              {page === 'dashboard' ? (
+                <DashboardPage
+                  tripName={trip.name}
+                  members={patchedMembers}
+                  expenses={expenses}
+                  onAddExpense={() => setSheetOpen(true)}
+                  userId={user?.id}
+                  onEditExpense={handleEditExpense}
+                  onDeleteExpense={handleDeleteExpense}
+                  deletingId={deletingId}
+                />
+              ) : page === 'settle' ? (
+                <SettlePage members={patchedMembers} expenses={expenses} />
+              ) : (
+                <ProfilePage
+                  members={patchedMembers}
+                  expenses={expenses}
+                  user={user!}
+                  onAvatarChange={(url) => {
+                    setUser((u) => u ? { ...u, avatar_url: url } : u);
+                    refreshTripData();
+                  }}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
 
-        <TabBar active={page} onChange={setPage} onBack={() => router.push('/trips')} />
+        <TabBar active={page} onChange={handlePageChange} onBack={() => router.push('/trips')} />
       </div>
 
       <AddExpenseSheet
