@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Member, ExpenseForm, CategoryKey, Expense } from '@/lib/types';
 import { CATEGORIES } from '@/lib/constants';
-import { money, initials } from '@/lib/helpers';
+import { money } from '@/lib/helpers';
 import { newForm } from '@/lib/data';
 import { FiX, FiLoader } from 'react-icons/fi';
 import Avatar from './Avatar';
@@ -47,6 +47,20 @@ interface AddExpenseSheetProps {
   members: Member[];
   onClose: () => void;
   onSubmit: (expense: Expense) => Promise<void>;
+  editingExpense?: Expense | null;
+}
+
+function formFromExpense(e: Expense): ExpenseForm {
+  const payerAmounts: Record<string, string> = {};
+  e.payers.forEach((p) => { payerAmounts[p.id] = String(p.amount); });
+  return {
+    title: e.title,
+    amount: String(e.amount),
+    category: e.category,
+    payerIds: e.payers.map((p) => p.id),
+    payerAmounts,
+    splitIds: e.split,
+  };
 }
 
 export default function AddExpenseSheet({
@@ -54,6 +68,7 @@ export default function AddExpenseSheet({
   members,
   onClose,
   onSubmit,
+  editingExpense,
 }: AddExpenseSheetProps) {
   const [form, setForm] = useState<ExpenseForm>(() => newForm(members));
   const [error, setError] = useState('');
@@ -61,10 +76,10 @@ export default function AddExpenseSheet({
 
   useEffect(() => {
     if (open) {
-      setForm(newForm(members));
+      setForm(editingExpense ? formFromExpense(editingExpense) : newForm(members));
       setError('');
     }
-  }, [open, members]);
+  }, [open, members, editingExpense]);
 
   const suggestions = useMemo(() => {
     return SUGGESTIONS[form.category] || SUGGESTIONS.food;
@@ -136,11 +151,12 @@ export default function AddExpenseSheet({
     setSubmitting(true);
     try {
       await onSubmit({
-        id: 'e' + Date.now(),
+        id: editingExpense ? editingExpense.id : 'e' + Date.now(),
         title,
         category: form.category,
         amount: total,
-        ts: Date.now(),
+        ts: editingExpense ? editingExpense.ts : Date.now(),
+        created_by: editingExpense?.created_by,
         payers,
         split: form.splitIds,
       });
@@ -163,7 +179,7 @@ export default function AddExpenseSheet({
         <button className="close-x" onClick={onClose}>
           <FiX size={18} color="#12302D" strokeWidth={2.5} />
         </button>
-        <div className="sheet-title">Add Expense</div>
+        <div className="sheet-title">{editingExpense ? 'Edit Expense' : 'Add Expense'}</div>
 
         <div className="field">
           <label>What was it for? <span className="optional">optional</span></label>
@@ -293,7 +309,7 @@ export default function AddExpenseSheet({
           {submitting ? (
             <FiLoader size={16} className="spin" />
           ) : (
-            'Add Expense'
+            editingExpense ? 'Save Changes' : 'Add Expense'
           )}
         </button>
       </div>

@@ -61,6 +61,12 @@ export default function SettlePage({ members, expenses }: SettlePageProps) {
               </div>
             );
           })}
+          <div className="settle-row settle-total">
+            <div />
+            <div className="s-name">Total</div>
+            <div className="s-paid">{money(total)}</div>
+            <div />
+          </div>
         </div>
       </div>
 

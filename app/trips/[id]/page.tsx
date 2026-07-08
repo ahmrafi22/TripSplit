@@ -28,10 +28,31 @@ export default function TripDetailPage() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState<Page>('dashboard');
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [trip, setTrip] = useState<TripRow | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [fetching, setFetching] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const fetchTripData = useCallback(async () => {
+    setFetching(true);
+    try {
+      const res = await fetch(`/api/trips/${tripId}`);
+      if (!res.ok) {
+        router.replace('/trips');
+        return;
+      }
+      const data = await res.json();
+      setTrip(data.trip);
+      setMembers(data.members || []);
+      setExpenses(data.expenses || []);
+    } catch {
+      router.replace('/trips');
+    } finally {
+      setFetching(false);
+    }
+  }, [tripId, router]);
 
   const refreshTripData = useCallback(async () => {
     try {
@@ -40,7 +61,9 @@ export default function TripDetailPage() {
       const data = await res.json();
       setTrip(data.trip);
       setMembers(data.members || []);
-      setExpenses(data.expenses || []);
+      const raw: Expense[] = data.expenses || [];
+      const unique = [...new Map(raw.map((e) => [e.id, e])).values()];
+      setExpenses(unique);
     } catch { /* ignore */ }
   }, [tripId]);
 
@@ -68,7 +91,7 @@ export default function TripDetailPage() {
         .channel(`trip-${tripId}`)
         .on('postgres_changes',
           { event: '*', schema: 'public', table: 'expenses', filter: `trip_id=eq.${tripId}` },
-          (payload) => { console.log('realtime expenses', payload); refreshTripData(); }
+          (payload) => { console.log('realtime expense', payload); refreshTripData(); }
         )
         .on('postgres_changes',
           { event: '*', schema: 'public', table: 'trip_members', filter: `trip_id=eq.${tripId}` },
@@ -81,26 +104,7 @@ export default function TripDetailPage() {
       cancelled = true;
       if (channel) supabase.removeChannel(channel);
     };
-  }, [router, tripId, refreshTripData]);
-
-  async function fetchTripData() {
-    setFetching(true);
-    try {
-      const res = await fetch(`/api/trips/${tripId}`);
-      if (!res.ok) {
-        router.replace('/trips');
-        return;
-      }
-      const data = await res.json();
-      setTrip(data.trip);
-      setMembers(data.members || []);
-      setExpenses(data.expenses || []);
-    } catch {
-      router.replace('/trips');
-    } finally {
-      setFetching(false);
-    }
-  }
+  }, [router, tripId, fetchTripData, refreshTripData]);
 
   const handleAddExpense = useCallback(async (expense: Expense) => {
     try {
@@ -116,23 +120,70 @@ export default function TripDetailPage() {
         }),
       });
       if (res.ok) {
-        const data = await res.json();
-        setExpenses((prev) => [...prev, data.expense]);
+        await refreshTripData();
       }
     } catch {
       // ignore
     }
     setSheetOpen(false);
-  }, [tripId]);
+    setEditingExpense(null);
+  }, [tripId, refreshTripData]);
 
-  // Patch current user's member entry with their auth avatar
-  // (covers cases where trip_members.avatar_url is stale or null)
+  const handleUpdateExpense = useCallback(async (expense: Expense) => {
+    try {
+      const res = await fetch(`/api/trips/${tripId}/expenses/${expense.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: expense.title,
+          category: expense.category,
+          amount: expense.amount,
+          payers: expense.payers,
+          split: expense.split,
+        }),
+      });
+      if (res.ok) {
+        await refreshTripData();
+      }
+    } catch {
+      // ignore
+    }
+    setSheetOpen(false);
+    setEditingExpense(null);
+  }, [tripId, refreshTripData]);
+
+  const handleDeleteExpense = useCallback(async (expense: Expense) => {
+    setDeletingId(expense.id);
+    try {
+      const res = await fetch(`/api/trips/${tripId}/expenses/${expense.id}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        await refreshTripData();
+      }
+    } catch {
+      // ignore
+    } finally {
+      setDeletingId(null);
+    }
+  }, [tripId, refreshTripData]);
+
+  const handleEditExpense = useCallback((expense: Expense) => {
+    setEditingExpense(expense);
+    setSheetOpen(true);
+  }, []);
+
+  const handleSheetClose = useCallback(() => {
+    setSheetOpen(false);
+    setEditingExpense(null);
+  }, []);
+
   const patchedMembers = useMemo(() => {
     if (!user?.avatar_url) return members;
     return members.map((m) =>
       m.user_id === user.id && !m.avatar_url ? { ...m, avatar_url: user.avatar_url } : m
     );
-  }, [members, user?.id, user?.avatar_url]);
+  }, [members, user]);
 
   const latestUpdate = useMemo(() => {
     if (expenses.length === 0) return undefined;
@@ -170,6 +221,10 @@ export default function TripDetailPage() {
               members={patchedMembers}
               expenses={expenses}
               onAddExpense={() => setSheetOpen(true)}
+              userId={user?.id}
+              onEditExpense={handleEditExpense}
+              onDeleteExpense={handleDeleteExpense}
+              deletingId={deletingId}
             />
           ) : page === 'settle' ? (
             <SettlePage members={patchedMembers} expenses={expenses} />
@@ -192,8 +247,9 @@ export default function TripDetailPage() {
       <AddExpenseSheet
         open={sheetOpen}
         members={patchedMembers}
-        onClose={() => setSheetOpen(false)}
-        onSubmit={handleAddExpense}
+        onClose={handleSheetClose}
+        onSubmit={editingExpense ? handleUpdateExpense : handleAddExpense}
+        editingExpense={editingExpense}
       />
     </div>
   );

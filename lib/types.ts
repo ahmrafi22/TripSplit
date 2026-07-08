@@ -19,6 +19,7 @@ export interface Expense {
   ts: number;
   payers: Payer[];
   split: string[];
+  created_by?: string;
 }
 
 export interface Trip {

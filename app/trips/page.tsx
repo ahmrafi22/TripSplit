@@ -247,18 +247,20 @@ export default function TripsPage() {
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="trip-card-arrow">
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
-                    <button
-                      className="trip-card-delete"
-                      onClick={(e) => { e.stopPropagation(); handleDelete(trip.id, trip.name); }}
-                      disabled={deleting === trip.id}
-                      title="Delete trip"
-                    >
-                      {deleting === trip.id ? (
-                        <FiLoader size={14} className="spin" />
-                      ) : (
-                        <FiTrash2 size={14} />
-                      )}
-                    </button>
+                    {trip.created_by === user?.id && (
+                      <button
+                        className="trip-card-delete"
+                        onClick={(e) => { e.stopPropagation(); handleDelete(trip.id, trip.name); }}
+                        disabled={deleting === trip.id}
+                        title="Delete trip"
+                      >
+                        {deleting === trip.id ? (
+                          <FiLoader size={14} className="spin" />
+                        ) : (
+                          <FiTrash2 size={14} />
+                        )}
+                      </button>
+                    )}
                   </div>
                 </div>
               ))

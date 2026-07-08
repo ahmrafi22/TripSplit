@@ -26,6 +26,7 @@ export default function AppPage() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState<Page>('dashboard');
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [trip] = useState(() => seedTrip());
   const [members] = useState<Member[]>(() => seedMembers());
   const [expenses, setExpenses] = useState<Expense[]>(() => seedExpenses(seedMembers()));
@@ -50,6 +51,27 @@ export default function AppPage() {
   const handleAddExpense = useCallback(async (expense: Expense) => {
     setExpenses((prev) => [...prev, expense]);
     setSheetOpen(false);
+    setEditingExpense(null);
+  }, []);
+
+  const handleUpdateExpense = useCallback(async (expense: Expense) => {
+    setExpenses((prev) => prev.map((e) => e.id === expense.id ? expense : e));
+    setSheetOpen(false);
+    setEditingExpense(null);
+  }, []);
+
+  const handleDeleteExpense = useCallback(async (expense: Expense) => {
+    setExpenses((prev) => prev.filter((e) => e.id !== expense.id));
+  }, []);
+
+  const handleEditExpense = useCallback((expense: Expense) => {
+    setEditingExpense(expense);
+    setSheetOpen(true);
+  }, []);
+
+  const handleSheetClose = useCallback(() => {
+    setSheetOpen(false);
+    setEditingExpense(null);
   }, []);
 
   if (loading) {
@@ -74,6 +96,8 @@ export default function AppPage() {
               members={members}
               expenses={expenses}
               onAddExpense={() => setSheetOpen(true)}
+              onEditExpense={handleEditExpense}
+              onDeleteExpense={handleDeleteExpense}
             />
           ) : page === 'settle' ? (
             <SettlePage members={members} expenses={expenses} />
@@ -93,8 +117,9 @@ export default function AppPage() {
       <AddExpenseSheet
         open={sheetOpen}
         members={members}
-        onClose={() => setSheetOpen(false)}
-        onSubmit={handleAddExpense}
+        onClose={handleSheetClose}
+        onSubmit={editingExpense ? handleUpdateExpense : handleAddExpense}
+        editingExpense={editingExpense}
       />
     </div>
   );

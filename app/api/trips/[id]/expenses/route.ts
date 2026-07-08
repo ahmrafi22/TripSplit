@@ -53,6 +53,7 @@ export async function GET(
     category: e.category,
     amount: Number(e.amount),
     ts: new Date(e.created_at).getTime(),
+    created_by: e.created_by,
     payers: payersByExpense[e.id] || [],
     split: splitsByExpense[e.id] || [],
   }));
@@ -131,6 +132,7 @@ export async function POST(
       category: expense.category,
       amount: Number(expense.amount),
       ts: new Date(expense.created_at).getTime(),
+      created_by: expense.created_by,
       payers,
       split,
     },

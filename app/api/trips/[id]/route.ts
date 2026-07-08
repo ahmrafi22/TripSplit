@@ -25,28 +25,10 @@ export async function DELETE(
     return NextResponse.json({ error: 'Not a member of this trip' }, { status: 403 });
   }
 
-  // Get all expense IDs for this trip
-  const { data: expenseRows } = await supabase
-    .from('expenses')
-    .select('id')
-    .eq('trip_id', id);
-
-  const expenseIds = (expenseRows || []).map((e: any) => e.id);
-
-  // Delete expense_splits for these expenses
-  if (expenseIds.length > 0) {
-    await supabase.from('expense_splits').delete().in('expense_id', expenseIds);
-    await supabase.from('expense_payers').delete().in('expense_id', expenseIds);
-  }
-
-  // Delete expenses
-  await supabase.from('expenses').delete().eq('trip_id', id);
-
-  // Delete trip_members
-  await supabase.from('trip_members').delete().eq('trip_id', id);
-
-  // Delete the trip itself
-  const { error: dErr } = await supabase.from('trips').delete().eq('id', id);
+  const { error: dErr } = await supabase
+    .from('trips')
+    .delete()
+    .eq('id', id);
 
   if (dErr) {
     return NextResponse.json({ error: dErr.message }, { status: 500 });
@@ -152,6 +134,7 @@ export async function GET(
     category: e.category,
     amount: Number(e.amount),
     ts: new Date(e.created_at).getTime(),
+    created_by: e.created_by,
     payers: payersByExpense[e.id] || [],
     split: splitsByExpense[e.id] || [],
   }));

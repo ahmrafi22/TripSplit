@@ -13,6 +13,10 @@ interface DashboardPageProps {
   members: Member[];
   expenses: Expense[];
   onAddExpense: () => void;
+  userId?: string;
+  onEditExpense?: (expense: Expense) => void;
+  onDeleteExpense?: (expense: Expense) => void;
+  deletingId?: string | null;
 }
 
 export default function DashboardPage({
@@ -20,6 +24,10 @@ export default function DashboardPage({
   members,
   expenses,
   onAddExpense,
+  userId,
+  onEditExpense,
+  onDeleteExpense,
+  deletingId,
 }: DashboardPageProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const sorted = [...expenses].sort((a, b) => b.ts - a.ts);
@@ -61,6 +69,10 @@ export default function DashboardPage({
                 members={members}
                 expanded={expandedId === item.data.id}
                 onToggle={() => setExpandedId(expandedId === item.data.id ? null : item.data.id)}
+                userId={userId}
+                onEdit={onEditExpense}
+                onDelete={onDeleteExpense}
+                deleting={deletingId === item.data.id}
               />
             )
           )
