@@ -68,3 +68,18 @@ export interface ExpenseItem {
 }
 
 export type TimelineItem = DayGroup | ExpenseItem;
+
+export interface DBUser {
+  id: string;
+  email: string;
+  name: string;
+}
+
+export interface TripRow {
+  id: string;
+  name: string;
+  code: string;
+  created_by: string;
+  created_at: string;
+  member_count?: number;
+}

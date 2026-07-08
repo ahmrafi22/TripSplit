@@ -145,6 +145,12 @@ body {
   letter-spacing: -0.02em;
 }
 
+.topbar-update {
+  font-size: 11px;
+  color: #6B8A84;
+  font-weight: 500;
+}
+
 .topbar-right {
   display: flex;
   align-items: center;
@@ -1914,4 +1920,270 @@ input:focus {
       0 0 0 1px rgba(0, 0, 0, 0.04),
       0 0 0 4px rgba(255, 107, 74, 0.15);
   }
+}
+
+/* ── Trips page ── */
+.trips-header {
+  padding: 24px 16px 8px;
+}
+
+.trips-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #12302D;
+  margin: 0;
+}
+
+.trips-sub {
+  font-size: 14px;
+  color: #6B8A84;
+  margin: 4px 0 0;
+}
+
+.trips-actions {
+  display: flex;
+  gap: 10px;
+  padding: 16px;
+}
+
+.trips-action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  background: #12302D;
+  color: #fff;
+  transition: opacity .15s;
+}
+
+.trips-action-btn:hover {
+  opacity: .85;
+}
+
+.trips-action-btn.secondary {
+  background: #E8F0EE;
+  color: #12302D;
+}
+
+.trips-action-btn.secondary:hover {
+  background: #DCE8E5;
+}
+
+.trips-form {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+
+.trips-form input {
+  flex: 1;
+  height: 44px;
+  border-radius: 10px;
+  border: 1.5px solid #D0DFDA;
+  padding: 0 14px;
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  background: #fff;
+  color: #12302D;
+}
+
+.trips-form input:focus {
+  border-color: #12302D;
+}
+
+.trips-form button {
+  width: 80px;
+  height: 44px;
+  border-radius: 10px;
+  border: none;
+  background: #12302D;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trips-form button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.trips-list {
+  padding: 0 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trip-card {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  background: #F5F9F7;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: background .15s;
+}
+
+.trip-card:hover {
+  background: #EDF4F1;
+}
+
+.trip-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.trip-card-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #12302D;
+  margin-bottom: 4px;
+}
+
+.trip-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #6B8A84;
+}
+
+.trip-card-code {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-weight: 600;
+  color: #22B8A6;
+  letter-spacing: 1px;
+}
+
+.trip-card-arrow {
+  color: #A0BDB6;
+  flex-shrink: 0;
+}
+
+.code-reveal {
+  margin: 0 16px 16px;
+  padding: 16px;
+  background: #E8F9F5;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.code-reveal-label {
+  font-size: 13px;
+  color: #22B8A6;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.code-reveal-value {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 32px;
+  font-weight: 700;
+  color: #12302D;
+  letter-spacing: 6px;
+  margin-bottom: 12px;
+}
+
+.code-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: none;
+  background: #12302D;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  color: #A0BDB6;
+}
+
+.empty-icon {
+  margin-bottom: 12px;
+  opacity: .4;
+}
+
+.empty-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #6B8A84;
+  margin-bottom: 4px;
+}
+
+.empty-sub {
+  font-size: 14px;
+  color: #A0BDB6;
+}
+
+/* ── Tab bar back button ── */
+.tab-back {
+  color: #6B8A84 !important;
+}
+
+.tab-back:hover {
+  color: #12302D !important;
+}
+
+.optional {
+  font-size: 11px;
+  font-weight: 400;
+  color: #A0BDB6;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.suggestion-chip {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #D0DFDA;
+  background: #F5F9F7;
+  font-size: 12px;
+  color: #4A736B;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .15s, border-color .15s;
+}
+
+.suggestion-chip:hover {
+  background: #EDF4F1;
+  border-color: #22B8A6;
+  color: #12302D;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }

@@ -29,8 +29,12 @@ export async function middleware(request: NextRequest) {
     data: { session },
   } = await supabase.auth.getSession();
 
-  // Protect /app routes — redirect to /join if not logged in
-  if (!session && request.nextUrl.pathname.startsWith('/app')) {
+  // Protect /app and /trips routes — redirect to /join if not logged in
+  if (
+    !session &&
+    (request.nextUrl.pathname.startsWith('/app') ||
+      request.nextUrl.pathname.startsWith('/trips'))
+  ) {
     const url = request.nextUrl.clone();
     url.pathname = '/join';
     return NextResponse.redirect(url);
@@ -40,5 +44,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/app/:path*'],
+  matcher: ['/app/:path*', '/trips/:path*'],
 };

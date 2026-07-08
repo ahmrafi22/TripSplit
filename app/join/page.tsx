@@ -11,7 +11,7 @@ export default function JoinPage() {
       <div className="app">
         <LoginPage
           onBack={() => router.push('/')}
-          onAuthed={() => router.push('/app')}
+          onAuthed={() => router.push('/trips')}
         />
       </div>
     </div>

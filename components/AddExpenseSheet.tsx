@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Member, ExpenseForm, CategoryKey, Expense } from '@/lib/types';
 import { CATEGORIES } from '@/lib/constants';
 import { money, initials } from '@/lib/helpers';
@@ -8,6 +8,39 @@ import { newForm } from '@/lib/data';
 import { FiX } from 'react-icons/fi';
 import Avatar from './Avatar';
 import CategoryIcon from './CategoryIcon';
+
+const SUGGESTIONS: Record<CategoryKey, string[]> = {
+  food: [
+    'Breakfast at the cafe',
+    'Lunch by the beach',
+    'Dinner at a local restaurant',
+    'Street food snacks',
+  ],
+  transport: [
+    'CNG ride to the falls',
+    'Bus tickets for the group',
+    'Shared Uber to the spot',
+    'Ferry crossing',
+  ],
+  hotel: [
+    'Hotel room for two nights',
+    'Resort booking deposit',
+    'Airbnb for the weekend',
+    'Hostel beds for the group',
+  ],
+  shopping: [
+    'Souvenirs from the market',
+    'Handicraft gifts',
+    'Local spices & tea',
+    'T-shirt from the gift shop',
+  ],
+  fun: [
+    'Boat ride on the river',
+    'Entry tickets to the park',
+    'Guide for the day hike',
+    'Camera rental for photos',
+  ],
+};
 
 interface AddExpenseSheetProps {
   open: boolean;
@@ -32,8 +65,16 @@ export default function AddExpenseSheet({
     }
   }, [open, members]);
 
+  const suggestions = useMemo(() => {
+    return SUGGESTIONS[form.category] || SUGGESTIONS.food;
+  }, [form.category]);
+
   function updateForm(patch: Partial<ExpenseForm>) {
     setForm((prev) => ({ ...prev, ...patch }));
+  }
+
+  function pickSuggestion(s: string) {
+    updateForm({ title: s });
   }
 
   function togglePayer(id: string) {
@@ -60,10 +101,7 @@ export default function AddExpenseSheet({
 
   function handleSubmit() {
     const total = parseFloat(form.amount);
-    if (!form.title.trim()) {
-      setError('Please add a title for this expense.');
-      return;
-    }
+    const title = form.title.trim() || suggestions[Math.floor(Math.random() * suggestions.length)];
     if (!total || total <= 0) {
       setError('Enter a valid amount.');
       return;
@@ -96,7 +134,7 @@ export default function AddExpenseSheet({
 
     onSubmit({
       id: 'e' + Date.now(),
-      title: form.title.trim(),
+      title,
       category: form.category,
       amount: total,
       ts: Date.now(),
@@ -122,13 +160,22 @@ export default function AddExpenseSheet({
         <div className="sheet-title">Add Expense</div>
 
         <div className="field">
-          <label>What was it for?</label>
+          <label>What was it for? <span className="optional">optional</span></label>
           <input
             type="text"
-            placeholder="e.g. Dinner at the beach"
+            placeholder={suggestions[0]}
             value={form.title}
             onChange={(e) => updateForm({ title: e.target.value })}
           />
+          {!form.title && (
+            <div className="suggestions">
+              {suggestions.map((s) => (
+                <button key={s} className="suggestion-chip" onClick={() => pickSuggestion(s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="field">

@@ -1,11 +1,12 @@
 'use client';
 
 import { Page } from '@/lib/types';
-import { FiHome, FiDollarSign, FiUser } from 'react-icons/fi';
+import { FiHome, FiDollarSign, FiUser, FiArrowLeft } from 'react-icons/fi';
 
 interface TabBarProps {
   active: Page;
   onChange: (page: Page) => void;
+  onBack?: () => void;
 }
 
 const tabs: { page: Page; icon: React.ReactNode; label: string }[] = [
@@ -14,9 +15,15 @@ const tabs: { page: Page; icon: React.ReactNode; label: string }[] = [
   { page: 'profile', icon: <FiUser size={20} />, label: 'Profile' },
 ];
 
-export default function TabBar({ active, onChange }: TabBarProps) {
+export default function TabBar({ active, onChange, onBack }: TabBarProps) {
   return (
     <nav className="tabbar">
+      {onBack && (
+        <button className="tab tab-back" onClick={onBack}>
+          <span className="tab-icon"><FiArrowLeft size={20} /></span>
+          <span className="tab-label">Back</span>
+        </button>
+      )}
       {tabs.map((t) => (
         <button
           key={t.page}
