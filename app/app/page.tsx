@@ -16,6 +16,7 @@ interface User {
   id: string;
   email: string;
   name: string;
+  avatar_url: string | null;
 }
 
 export default function AppPage() {
@@ -38,6 +39,7 @@ export default function AppPage() {
           id: data.user.id,
           email: data.user.email ?? '',
           name: data.user.user_metadata?.name ?? '',
+          avatar_url: data.user.user_metadata?.avatar_url ?? null,
         });
         setLoading(false);
       }
@@ -75,7 +77,12 @@ export default function AppPage() {
           ) : page === 'settle' ? (
             <SettlePage members={members} expenses={expenses} />
           ) : (
-            <ProfilePage members={members} expenses={expenses} user={user!} />
+            <ProfilePage
+              members={members}
+              expenses={expenses}
+              user={user!}
+              onAvatarChange={(url) => setUser((u) => u ? { ...u, avatar_url: url } : u)}
+            />
           )}
         </div>
 

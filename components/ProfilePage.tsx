@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Member, Expense } from '@/lib/types';
 import { createClient } from '@/backend/lib/supabase/client';
@@ -9,16 +9,20 @@ interface User {
   id: string;
   email: string;
   name: string;
+  avatar_url: string | null;
 }
 
 interface ProfilePageProps {
   members: Member[];
   expenses: Expense[];
   user: User;
+  onAvatarChange: (url: string) => void;
 }
 
-export default function ProfilePage({ members, expenses, user }: ProfilePageProps) {
+export default function ProfilePage({ members, expenses, user, onAvatarChange }: ProfilePageProps) {
   const router = useRouter();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
 
   const lastUpdate = useMemo(() => {
     if (expenses.length === 0) return null;
@@ -43,6 +47,43 @@ export default function ProfilePage({ members, expenses, user }: ProfilePageProp
     router.push('/join');
   };
 
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    const supabase = createClient();
+
+    const ext = file.name.split('.').pop() ?? 'png';
+    const path = `${user.id}/${Date.now()}.${ext}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('avatars')
+      .upload(path, file, { upsert: true });
+
+    if (uploadError) {
+      alert('Upload failed: ' + uploadError.message);
+      setUploading(false);
+      return;
+    }
+
+    const { data: urlData } = supabase.storage
+      .from('avatars')
+      .getPublicUrl(path);
+
+    const publicUrl = urlData.publicUrl;
+
+    // Save to user metadata
+    await fetch('/api/auth/update-user', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ avatar_url: publicUrl }),
+    });
+
+    onAvatarChange(publicUrl);
+    setUploading(false);
+  };
+
   return (
     <div className="profile-page">
       {lastUpdate && (
@@ -62,11 +103,31 @@ export default function ProfilePage({ members, expenses, user }: ProfilePageProp
       )}
       <div className="profile-header">
         <div className="profile-avatar-big">
-          <span>{initials}</span>
+          {user.avatar_url ? (
+            <img src={user.avatar_url} alt="Profile" className="profile-avatar-img" />
+          ) : (
+            <span>{initials}</span>
+          )}
         </div>
         <h2 className="profile-name">{user.name || 'User'}</h2>
         <p className="profile-email">{user.email}</p>
       </div>
+
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={handleUpload}
+      />
+
+      <button
+        className="profile-upload-btn"
+        onClick={() => fileRef.current?.click()}
+        disabled={uploading}
+      >
+        {uploading ? 'Uploading…' : user.avatar_url ? 'Change Photo' : 'Upload Photo'}
+      </button>
 
       <button className="profile-logout" onClick={handleLogout}>
         Log Out

@@ -17,5 +17,6 @@ export async function GET() {
     id: user.id,
     email: user.email,
     name: user.user_metadata?.name ?? '',
+    avatar_url: user.user_metadata?.avatar_url ?? null,
   });
 }
