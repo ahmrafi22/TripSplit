@@ -36,12 +36,27 @@ export async function GET(
 
   const { data: members, error: mErr } = await supabase
     .from('trip_members')
-    .select('id, name, color')
+    .select('id, user_id, name, color, avatar_url')
     .eq('trip_id', id);
 
   if (mErr) {
     return NextResponse.json({ error: mErr.message }, { status: 500 });
   }
+
+  // Backfill: if current user's member row has no avatar but auth metadata does, sync it
+  const userAvatar = user.user_metadata?.avatar_url;
+  if (userAvatar) {
+    const myMember = members?.find((m: any) => m.user_id === user.id && !m.avatar_url);
+    if (myMember) {
+      await supabase
+        .from('trip_members')
+        .update({ avatar_url: userAvatar })
+        .eq('id', myMember.id);
+      myMember.avatar_url = userAvatar;
+    }
+  }
+
+  // Keep user_id in response so client can identify current user's member entry
 
   const { data: expenseRows, error: eErr } = await supabase
     .from('expenses')

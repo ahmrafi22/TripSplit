@@ -60,6 +60,7 @@ export async function POST(request: NextRequest) {
       user_id: user.id,
       name: user.user_metadata?.name || user.email?.split('@')[0] || 'Unknown',
       color: AV_COLORS[colorIdx],
+      avatar_url: user.user_metadata?.avatar_url || null,
     });
 
   if (mErr) {

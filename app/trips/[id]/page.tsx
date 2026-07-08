@@ -124,6 +124,15 @@ export default function TripDetailPage() {
     setSheetOpen(false);
   }, [tripId]);
 
+  // Patch current user's member entry with their auth avatar
+  // (covers cases where trip_members.avatar_url is stale or null)
+  const patchedMembers = useMemo(() => {
+    if (!user?.avatar_url) return members;
+    return members.map((m) =>
+      m.user_id === user.id && !m.avatar_url ? { ...m, avatar_url: user.avatar_url } : m
+    );
+  }, [members, user?.id, user?.avatar_url]);
+
   const latestUpdate = useMemo(() => {
     if (expenses.length === 0) return undefined;
     return Math.max(...expenses.map((e) => e.ts));
@@ -157,18 +166,21 @@ export default function TripDetailPage() {
           {page === 'dashboard' ? (
             <DashboardPage
               tripName={trip.name}
-              members={members}
+              members={patchedMembers}
               expenses={expenses}
               onAddExpense={() => setSheetOpen(true)}
             />
           ) : page === 'settle' ? (
-            <SettlePage members={members} expenses={expenses} />
+            <SettlePage members={patchedMembers} expenses={expenses} />
           ) : (
             <ProfilePage
-              members={members}
+              members={patchedMembers}
               expenses={expenses}
               user={user!}
-              onAvatarChange={(url) => setUser((u) => u ? { ...u, avatar_url: url } : u)}
+              onAvatarChange={(url) => {
+                setUser((u) => u ? { ...u, avatar_url: url } : u);
+                refreshTripData();
+              }}
             />
           )}
         </div>
@@ -178,7 +190,7 @@ export default function TripDetailPage() {
 
       <AddExpenseSheet
         open={sheetOpen}
-        members={members}
+        members={patchedMembers}
         onClose={() => setSheetOpen(false)}
         onSubmit={handleAddExpense}
       />

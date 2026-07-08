@@ -14,5 +14,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
+  // Sync avatar_url to all trip_members rows for this user
+  if (data.user) {
+    await supabase
+      .from('trip_members')
+      .update({ avatar_url: avatar_url ?? null })
+      .eq('user_id', data.user.id);
+  }
+
   return NextResponse.json({ user: data.user });
 }
