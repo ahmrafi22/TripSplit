@@ -10,6 +10,7 @@ import DashboardPage from '@/components/DashboardPage';
 import SettlePage from '@/components/SettlePage';
 import ProfilePage from '@/components/ProfilePage';
 import AddExpenseSheet from '@/components/AddExpenseSheet';
+import RandomLetterSwap from '@/components/RandomLetterSwap';
 
 interface User {
   id: string;
@@ -142,7 +143,7 @@ export default function TripDetailPage() {
     return (
       <div className="frame">
         <div className="app">
-          <div className="auth-loading">Loading...</div>
+          <div className="auth-loading"><RandomLetterSwap label="Loading..." fontSize={28} /></div>
         </div>
       </div>
     );

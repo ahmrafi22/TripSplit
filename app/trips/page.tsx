@@ -7,6 +7,7 @@ import { TripRow } from '@/lib/types';
 import { PiSquareSplitHorizontalFill } from 'react-icons/pi';
 import { FiPlus, FiLogIn, FiCopy, FiCheck, FiLoader } from 'react-icons/fi';
 import { initials } from '@/lib/helpers';
+import RandomLetterSwap from '@/components/RandomLetterSwap';
 
 export default function TripsPage() {
   const router = useRouter();
@@ -117,7 +118,7 @@ export default function TripsPage() {
     return (
       <div className="frame">
         <div className="app">
-          <div className="auth-loading">Loading...</div>
+          <div className="auth-loading"><RandomLetterSwap label="Loading..." fontSize={28} /></div>
         </div>
       </div>
     );

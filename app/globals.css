@@ -886,7 +886,7 @@ body {
   justify-content: center;
   height: 100%;
   color: #7FA098;
-  font-size: 14px;
+  font-size: 28px;
 }
 
 .profile-stats {
@@ -2037,7 +2037,7 @@ input:focus {
 .trips-title {
   font-size: 24px;
   font-weight: 700;
-  color: #12302D;
+  color: #ffffff;
   margin: 0;
 }
 

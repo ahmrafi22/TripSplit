@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { createClient } from '@/backend/lib/supabase/client';
+import { PiSquareSplitHorizontalFill } from 'react-icons/pi';
 
 type Mode = 'login' | 'signup';
 
@@ -87,11 +88,7 @@ export default function LoginPage({
         {/* Brand */}
         <div className="login-brand">
           <div className="login-mark">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
-            </svg>
+            <PiSquareSplitHorizontalFill size={24} color="#fff" />
           </div>
           <span className="login-brand-name">TripSplit</span>
         </div>
