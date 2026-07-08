@@ -2,12 +2,15 @@
 
 import { useMemo } from 'react';
 import { PiSquareSplitHorizontalFill } from 'react-icons/pi';
+import { initials } from '@/lib/helpers';
 
 interface TopBarProps {
   lastUpdate?: number;
+  avatarUrl?: string | null;
+  userName?: string;
 }
 
-export default function TopBar({ lastUpdate }: TopBarProps) {
+export default function TopBar({ lastUpdate, avatarUrl, userName }: TopBarProps) {
   const formatted = useMemo(() => {
     if (!lastUpdate) return null;
     const d = new Date(lastUpdate);
@@ -24,7 +27,14 @@ export default function TopBar({ lastUpdate }: TopBarProps) {
         </div>
         <div className="brand-name">TripSplit</div>
       </div>
-      {formatted && <div className="topbar-update">Updated {formatted}</div>}
+      <div className="topbar-right">
+        {formatted && <div className="topbar-update">Updated {formatted}</div>}
+        {avatarUrl ? (
+          <img src={avatarUrl} alt="You" className="topbar-avatar-img" />
+        ) : userName ? (
+          <div className="topbar-avatar">{initials(userName)}</div>
+        ) : null}
+      </div>
     </div>
   );
 }

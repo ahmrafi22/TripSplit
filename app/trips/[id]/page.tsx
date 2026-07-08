@@ -152,7 +152,7 @@ export default function TripDetailPage() {
   return (
     <div className="frame">
       <div className="app">
-        <TopBar lastUpdate={latestUpdate} />
+        <TopBar lastUpdate={latestUpdate} avatarUrl={user?.avatar_url} userName={user?.name} />
         <div className="scroll">
           {page === 'dashboard' ? (
             <DashboardPage

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Member, Expense } from '@/lib/types';
 import { groupByDay } from '@/lib/helpers';
 import { FiPlus } from 'react-icons/fi';
@@ -20,6 +21,7 @@ export default function DashboardPage({
   expenses,
   onAddExpense,
 }: DashboardPageProps) {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const sorted = [...expenses].sort((a, b) => b.ts - a.ts);
   const timeline = groupByDay(sorted);
 
@@ -53,7 +55,13 @@ export default function DashboardPage({
                 {item.label}
               </div>
             ) : (
-              <ExpenseCard key={item.data.id} expense={item.data} members={members} />
+              <ExpenseCard
+                key={item.data.id}
+                expense={item.data}
+                members={members}
+                expanded={expandedId === item.data.id}
+                onToggle={() => setExpandedId(expandedId === item.data.id ? null : item.data.id)}
+              />
             )
           )
         )}

@@ -157,6 +157,29 @@ body {
   gap: 8px;
 }
 
+.topbar-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.topbar-avatar-img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
 .icon-btn {
   width: 34px;
   height: 34px;
@@ -467,6 +490,81 @@ body {
 
 .exp-card:last-child {
   margin-bottom: 0;
+}
+
+.exp-card--expanded {
+  background: var(--paper);
+}
+
+.exp-details {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.exp-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.exp-detail-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ink-soft);
+}
+
+.exp-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.exp-detail-person {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.exp-detail-amount {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.exp-detail-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.exp-detail-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: 20px;
+  padding: 3px 8px 3px 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.exp-detail-per-person {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-left: 4px;
 }
 
 .exp-dot {

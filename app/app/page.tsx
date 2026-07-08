@@ -64,7 +64,7 @@ export default function AppPage() {
   return (
     <div className="frame">
       <div className="app">
-        <TopBar />
+        <TopBar avatarUrl={user?.avatar_url} userName={user?.name} />
 
         <div className="scroll">
           {page === 'dashboard' ? (

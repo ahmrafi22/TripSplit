@@ -6,10 +6,11 @@ import { createClient } from '@/backend/lib/supabase/client';
 import { TripRow } from '@/lib/types';
 import { PiSquareSplitHorizontalFill } from 'react-icons/pi';
 import { FiPlus, FiLogIn, FiCopy, FiCheck, FiLoader } from 'react-icons/fi';
+import { initials } from '@/lib/helpers';
 
 export default function TripsPage() {
   const router = useRouter();
-  const [user, setUser] = useState<{ id: string; email: string; name: string } | null>(null);
+  const [user, setUser] = useState<{ id: string; email: string; name: string; avatar_url: string | null } | null>(null);
   const [trips, setTrips] = useState<TripRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -33,6 +34,7 @@ export default function TripsPage() {
         id: data.user.id,
         email: data.user.email ?? '',
         name: data.user.user_metadata?.name ?? '',
+        avatar_url: data.user.user_metadata?.avatar_url ?? null,
       });
       fetchTrips();
     });
@@ -130,6 +132,13 @@ export default function TripsPage() {
               <PiSquareSplitHorizontalFill size={17} color="#fff" />
             </div>
             <div className="brand-name">TripSplit</div>
+          </div>
+          <div className="topbar-right">
+            {user?.avatar_url ? (
+              <img src={user.avatar_url} alt="You" className="topbar-avatar-img" />
+            ) : user?.name ? (
+              <div className="topbar-avatar">{initials(user.name)}</div>
+            ) : null}
           </div>
         </div>
 
