@@ -18,12 +18,8 @@ export default function Home() {
   }, [router]);
 
   return (
-    <div className="frame">
-      <div className="app">
-        <div className="scroll">
-          <LandingPage onGetStarted={() => router.push('/join')} />
-        </div>
-      </div>
+    <div className="lp-page">
+      <LandingPage onGetStarted={() => router.push('/join')} />
     </div>
   );
 }

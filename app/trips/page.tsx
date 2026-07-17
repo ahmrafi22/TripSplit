@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/backend/lib/supabase/client';
 import { TripRow } from '@/lib/types';
 import { PiSquareSplitHorizontalFill } from 'react-icons/pi';
-import { FiPlus, FiLogIn, FiCopy, FiCheck, FiLoader, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiLogIn, FiCopy, FiCheck, FiLoader, FiTrash2, FiArrowRight } from 'react-icons/fi';
 import { initials } from '@/lib/helpers';
 import RandomLetterSwap from '@/components/RandomLetterSwap';
 
@@ -132,7 +132,7 @@ export default function TripsPage() {
 
   if (loading) {
     return (
-      <div className="frame">
+      <div className="trips-frame">
         <div className="app">
           <div className="auth-loading"><RandomLetterSwap label="Loading..." fontSize={28} /></div>
         </div>
@@ -141,7 +141,7 @@ export default function TripsPage() {
   }
 
   return (
-    <div className="frame">
+    <div className="trips-frame">
       <div className="app">
         <div className="topbar">
           <div className="brand">
@@ -165,7 +165,7 @@ export default function TripsPage() {
             <p className="trips-sub">{trips.length} trip{trips.length !== 1 ? 's' : ''}</p>
           </div>
 
-          {error && <div className="error-msg" style={{ margin: '0 16px 12px' }}>{error}</div>}
+          {error && <p className="trips-error">{error}</p>}
 
           {createdCode && (
             <div className="code-reveal">
@@ -221,12 +221,12 @@ export default function TripsPage() {
 
           <div className="trips-list">
             {trips.length === 0 ? (
-              <div className="empty-state">
-                <div className="empty-icon">
-                  <PiSquareSplitHorizontalFill size={36} />
+              <div className="trips-empty">
+                <div className="trips-empty-icon">
+                  <PiSquareSplitHorizontalFill size={40} />
                 </div>
-                <div className="empty-title">No trips yet</div>
-                <div className="empty-sub">Create a trip or join one with a code.</div>
+                <div className="trips-empty-title">No trips yet</div>
+                <div className="trips-empty-sub">Create a trip or join one with a code.</div>
               </div>
             ) : (
               trips.map((trip) => (
@@ -239,29 +239,26 @@ export default function TripsPage() {
                       <div className="trip-card-name">{trip.name}</div>
                       <div className="trip-card-meta">
                         <span className="trip-card-code">{trip.code}</span>
+                        <span className="trip-card-sep">&middot;</span>
                         <span>{trip.member_count} member{trip.member_count !== 1 ? 's' : ''}</span>
                       </div>
                     </div>
+                    <FiArrowRight className="trip-card-arrow" size={16} />
                   </button>
-                  <div className="trip-card-actions">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="trip-card-arrow">
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                    {trip.created_by === user?.id && (
-                      <button
-                        className="trip-card-delete"
-                        onClick={(e) => { e.stopPropagation(); handleDelete(trip.id, trip.name); }}
-                        disabled={deleting === trip.id}
-                        title="Delete trip"
-                      >
-                        {deleting === trip.id ? (
-                          <FiLoader size={14} className="spin" />
-                        ) : (
-                          <FiTrash2 size={14} />
-                        )}
-                      </button>
-                    )}
-                  </div>
+                  {trip.created_by === user?.id && (
+                    <button
+                      className="trip-card-delete"
+                      onClick={(e) => { e.stopPropagation(); handleDelete(trip.id, trip.name); }}
+                      disabled={deleting === trip.id}
+                      title="Delete trip"
+                    >
+                      {deleting === trip.id ? (
+                        <FiLoader size={14} className="spin" />
+                      ) : (
+                        <FiTrash2 size={14} />
+                      )}
+                    </button>
+                  )}
                 </div>
               ))
             )}

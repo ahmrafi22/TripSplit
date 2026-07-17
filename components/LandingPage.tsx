@@ -1,59 +1,88 @@
 'use client';
 
 import { PiSquareSplitHorizontalFill } from 'react-icons/pi';
+import { FiArrowRight, FiUsers, FiDollarSign, FiPieChart } from 'react-icons/fi';
 
 export default function LandingPage({ onGetStarted }: { onGetStarted: () => void }) {
   return (
-    <div className="landing">
-      <div className="landing-hero">
-        <div className="landing-mark">
-          <PiSquareSplitHorizontalFill size={30} color="#fff" />
+    <div className="lp-root">
+      {/* ─── Nav ─── */}
+      <nav className="lp-nav">
+        <div className="lp-nav-inner">
+          <div className="lp-brand">
+            <div className="lp-brand-mark">
+              <PiSquareSplitHorizontalFill size={18} color="#fff" />
+            </div>
+            <span className="lp-brand-name">TripSplit</span>
+          </div>
+          <button className="lp-cta-sm" onClick={onGetStarted}>
+            Get Started
+            <FiArrowRight size={16} />
+          </button>
         </div>
+      </nav>
 
-        <h1 className="brand-name landing-title">TripSplit</h1>
-        <p className="landing-tagline">
-          Split expenses,<br />not friendships.
-        </p>
+      {/* ─── Hero ─── */}
+      <section className="lp-hero">
+        <div className="lp-hero-bg" />
+        <div className="lp-hero-content">
+          <div className="lp-hero-mark">
+            <PiSquareSplitHorizontalFill size={36} color="#fff" />
+          </div>
+          <h1 className="lp-hero-title">
+            Split expenses,<br />
+            <span className="lp-hero-highlight">not friendships.</span>
+          </h1>
+          <p className="lp-hero-sub">
+            Track group trip spending, settle debts instantly, and keep every
+            memory&mdash;not the math.
+          </p>
+          <button className="lp-hero-cta" onClick={onGetStarted}>
+            Start Splitting
+            <FiArrowRight size={20} />
+          </button>
+          <p className="lp-hero-footnote">No credit card &middot; Free to use</p>
+        </div>
+      </section>
 
-        <div className="landing-features">
-          <div className="landing-feat">
-            <div className="landing-feat-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
+      {/* ─── Features ─── */}
+      <section className="lp-features">
+        <div className="lp-features-inner">
+          <div className="lp-feature-card">
+            <div className="lp-feature-icon" style={{ background: '#FFEDE3', color: '#FF6B4A' }}>
+              <FiUsers size={22} />
             </div>
-            <span>Track group expenses</span>
+            <h3 className="lp-feature-title">Track Together</h3>
+            <p className="lp-feature-desc">
+              Everyone sees the same expenses. No more &ldquo;wait, I paid for that&rdquo;
+              arguments.
+            </p>
           </div>
-          <div className="landing-feat">
-            <div className="landing-feat-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="12" y1="1" x2="12" y2="23" />
-                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-              </svg>
+          <div className="lp-feature-card">
+            <div className="lp-feature-icon" style={{ background: '#DEFAF4', color: '#1FA99A' }}>
+              <FiDollarSign size={22} />
             </div>
-            <span>Instant settlements</span>
+            <h3 className="lp-feature-title">Instant Settlements</h3>
+            <p className="lp-feature-desc">
+              Know exactly who owes what. One tap and the math is done for everyone.
+            </p>
           </div>
-          <div className="landing-feat">
-            <div className="landing-feat-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <polyline points="22 4 12 14.01 9 11.01" />
-              </svg>
+          <div className="lp-feature-card">
+            <div className="lp-feature-icon" style={{ background: '#E8F1FF', color: '#4C9AFF' }}>
+              <FiPieChart size={22} />
             </div>
-            <span>Category breakdowns</span>
+            <h3 className="lp-feature-title">Smart Breakdowns</h3>
+            <p className="lp-feature-desc">
+              See where the money went&mdash;by category, by person, or by day.
+            </p>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="landing-actions">
-        <button className="landing-cta" onClick={onGetStarted}>
-          Get Started
-        </button>
-        <p className="landing-footnote">Free to use</p>
-      </div>
+      {/* ─── Footer ─── */}
+      <footer className="lp-footer">
+        <p>&copy; {new Date().getFullYear()} TripSplit. Free for everyone.</p>
+      </footer>
     </div>
   );
 }

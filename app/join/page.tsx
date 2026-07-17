@@ -7,13 +7,11 @@ export default function JoinPage() {
   const router = useRouter();
 
   return (
-    <div className="frame">
-      <div className="app">
-        <LoginPage
-          onBack={() => router.push('/')}
-          onAuthed={() => router.push('/trips')}
-        />
-      </div>
+    <div className="lp-page">
+      <LoginPage
+        onBack={() => router.push('/')}
+        onAuthed={() => router.push('/trips')}
+      />
     </div>
   );
 }

@@ -5,11 +5,13 @@ import { useRouter, useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Page, Expense, Member, TripRow } from '@/lib/types';
 import { createClient } from '@/backend/lib/supabase/client';
+import { useBreakpoint } from '@/lib/useBreakpoint';
 import TopBar from '@/components/TopBar';
 import TabBar from '@/components/TabBar';
 import DashboardPage from '@/components/DashboardPage';
 import SettlePage from '@/components/SettlePage';
 import ProfilePage from '@/components/ProfilePage';
+import DesktopTripView from '@/components/DesktopTripView';
 import AddExpenseSheet from '@/components/AddExpenseSheet';
 import RandomLetterSwap from '@/components/RandomLetterSwap';
 
@@ -24,6 +26,7 @@ export default function TripDetailPage() {
   const router = useRouter();
   const params = useParams();
   const tripId = params.id as string;
+  const bp = useBreakpoint();
 
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -37,7 +40,13 @@ export default function TripDetailPage() {
   const [fetching, setFetching] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const pageOrder: Page[] = useMemo(() => ['dashboard', 'settle', 'profile'], []);
+  const isDesktop = bp === 'desktop';
+  const isTablet = bp === 'tablet';
+
+  const pageOrder: Page[] = useMemo(
+    () => isTablet ? ['dashboard', 'settle'] : ['dashboard', 'settle', 'profile'],
+    [isTablet]
+  );
 
   const handlePageChange = useCallback((newPage: Page) => {
     const oldIdx = pageOrder.indexOf(page);
@@ -102,13 +111,13 @@ export default function TripDetailPage() {
         .channel(`trip-${tripId}`)
         .on('postgres_changes',
           { event: '*', schema: 'public', table: 'expenses', filter: `trip_id=eq.${tripId}` },
-          (payload) => { console.log('realtime expense', payload); refreshTripData(); }
+          () => refreshTripData()
         )
         .on('postgres_changes',
           { event: '*', schema: 'public', table: 'trip_members', filter: `trip_id=eq.${tripId}` },
-          (payload) => { console.log('realtime members', payload); refreshTripData(); }
+          () => refreshTripData()
         )
-        .subscribe((status) => console.log('realtime status', status));
+        .subscribe();
     });
 
     return () => {
@@ -201,9 +210,11 @@ export default function TripDetailPage() {
     return Math.max(...expenses.map((e) => e.ts));
   }, [expenses]);
 
+  const frameClass = isDesktop ? 'frame layout-desktop' : isTablet ? 'frame layout-tablet' : 'frame';
+
   if (loading || fetching) {
     return (
-      <div className="frame">
+      <div className={frameClass}>
         <div className="app">
           <div className="auth-loading"><RandomLetterSwap label="Loading..." fontSize={28} /></div>
         </div>
@@ -213,7 +224,7 @@ export default function TripDetailPage() {
 
   if (!trip) {
     return (
-      <div className="frame">
+      <div className={frameClass}>
         <div className="app">
           <div className="auth-loading">Trip not found</div>
         </div>
@@ -221,8 +232,42 @@ export default function TripDetailPage() {
     );
   }
 
+  // ── Desktop: all content visible, left scrolls / right fixed ──
+  if (isDesktop) {
+    return (
+      <div className={frameClass}>
+        <div className="app">
+          <TopBar lastUpdate={latestUpdate} avatarUrl={user?.avatar_url} userName={user?.name} />
+          <DesktopTripView
+            tripName={trip.name}
+            members={patchedMembers}
+            expenses={expenses}
+            onAddExpense={() => setSheetOpen(true)}
+            userId={user?.id}
+            onEditExpense={handleEditExpense}
+            onDeleteExpense={handleDeleteExpense}
+            deletingId={deletingId}
+            user={user}
+            onAvatarChange={(url) => {
+              setUser((u) => u ? { ...u, avatar_url: url } : u);
+              refreshTripData();
+            }}
+          />
+        </div>
+        <AddExpenseSheet
+          open={sheetOpen}
+          members={patchedMembers}
+          onClose={handleSheetClose}
+          onSubmit={editingExpense ? handleUpdateExpense : handleAddExpense}
+          editingExpense={editingExpense}
+        />
+      </div>
+    );
+  }
+
+  // ── Tablet / Mobile: tabbed views ──
   return (
-    <div className="frame">
+    <div className={frameClass}>
       <div className="app">
         <TopBar lastUpdate={latestUpdate} avatarUrl={user?.avatar_url} userName={user?.name} />
         <div className="scroll" style={{ overflowX: 'hidden' }}>
@@ -251,6 +296,21 @@ export default function TripDetailPage() {
                   onDeleteExpense={handleDeleteExpense}
                   deletingId={deletingId}
                 />
+              ) : page === 'settle' && isTablet ? (
+                <div>
+                  <SettlePage members={patchedMembers} expenses={expenses} />
+                  <div style={{ padding: '0 16px 24px' }}>
+                    <ProfilePage
+                      members={patchedMembers}
+                      expenses={expenses}
+                      user={user!}
+                      onAvatarChange={(url) => {
+                        setUser((u) => u ? { ...u, avatar_url: url } : u);
+                        refreshTripData();
+                      }}
+                    />
+                  </div>
+                </div>
               ) : page === 'settle' ? (
                 <SettlePage members={patchedMembers} expenses={expenses} />
               ) : (
@@ -268,7 +328,12 @@ export default function TripDetailPage() {
           </AnimatePresence>
         </div>
 
-        <TabBar active={page} onChange={handlePageChange} onBack={() => router.push('/trips')} />
+        <TabBar
+          active={page}
+          onChange={handlePageChange}
+          onBack={() => router.push('/trips')}
+          tabCount={isTablet ? 2 : 3}
+        />
       </div>
 
       <AddExpenseSheet

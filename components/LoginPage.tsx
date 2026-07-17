@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { createClient } from '@/backend/lib/supabase/client';
 import { PiSquareSplitHorizontalFill } from 'react-icons/pi';
+import { FiArrowLeft } from 'react-icons/fi';
 
 type Mode = 'login' | 'signup';
 
@@ -65,7 +66,6 @@ export default function LoginPage({
         return;
       }
 
-      // Refresh the client-side session so cookies are in sync
       await supabase.auth.getSession();
       onAuthed();
     } catch {
@@ -75,44 +75,39 @@ export default function LoginPage({
   };
 
   return (
-    <div className="login-page">
-      {/* Back button */}
-      <button className="login-back" onClick={onBack}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M19 12H5" />
-          <polyline points="12 19 5 12 12 5" />
-        </svg>
+    <div className="lp-login-page">
+      <div className="lp-login-bg" />
+
+      <button className="lp-login-back" onClick={onBack}>
+        <FiArrowLeft size={20} />
       </button>
 
-      <div className="login-content">
-        {/* Brand */}
-        <div className="login-brand">
-          <div className="login-mark">
-            <PiSquareSplitHorizontalFill size={24} color="#fff" />
+      <div className="lp-login-card">
+        <div className="lp-login-brand">
+          <div className="lp-login-mark">
+            <PiSquareSplitHorizontalFill size={22} color="#fff" />
           </div>
-          <span className="login-brand-name">TripSplit</span>
+          <span className="lp-login-brand-name">TripSplit</span>
         </div>
 
-        {/* Tab toggle */}
-        <div className="login-tabs">
+        <div className="lp-login-tabs">
           <button
-            className={`login-tab ${mode === 'login' ? 'active' : ''}`}
+            className={`lp-login-tab ${mode === 'login' ? 'active' : ''}`}
             onClick={() => { setMode('login'); setError(''); }}
           >
             Log In
           </button>
           <button
-            className={`login-tab ${mode === 'signup' ? 'active' : ''}`}
+            className={`lp-login-tab ${mode === 'signup' ? 'active' : ''}`}
             onClick={() => { setMode('signup'); setError(''); }}
           >
             Sign Up
           </button>
         </div>
 
-        {/* Form */}
-        <form className="login-form" onSubmit={handleSubmit}>
+        <form className="lp-login-form" onSubmit={handleSubmit}>
           {mode === 'signup' && (
-            <div className="login-field">
+            <div className="lp-field">
               <label htmlFor="name">Name</label>
               <input
                 id="name"
@@ -125,7 +120,7 @@ export default function LoginPage({
             </div>
           )}
 
-          <div className="login-field">
+          <div className="lp-field">
             <label htmlFor="email">Email</label>
             <input
               id="email"
@@ -137,7 +132,7 @@ export default function LoginPage({
             />
           </div>
 
-          <div className="login-field">
+          <div className="lp-field">
             <label htmlFor="password">Password</label>
             <input
               id="password"
@@ -149,9 +144,9 @@ export default function LoginPage({
             />
           </div>
 
-          {error && <p className="login-error">{error}</p>}
+          {error && <p className="lp-login-error">{error}</p>}
 
-          <button type="submit" className="login-submit" disabled={loading}>
+          <button type="submit" className="lp-submit-btn" disabled={loading}>
             {loading
               ? 'Please wait…'
               : mode === 'login'
@@ -160,10 +155,10 @@ export default function LoginPage({
           </button>
         </form>
 
-        <p className="login-switch">
+        <p className="lp-login-switch">
           {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
           <button
-            className="login-switch-link"
+            className="lp-login-switch-link"
             onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}
           >
             {mode === 'login' ? 'Sign Up' : 'Log In'}
