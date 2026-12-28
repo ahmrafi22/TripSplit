@@ -5,7 +5,7 @@ import { CATEGORIES } from '@/lib/constants';
 import { money, relTime } from '@/lib/helpers';
 import { MiniAvatar } from './Avatar';
 import CategoryIcon from './CategoryIcon';
-import { FiEdit2, FiTrash2, FiLoader, FiUserCheck } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiLoader } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface ExpenseCardProps {
@@ -98,7 +98,7 @@ export default function ExpenseCard({ expense, members, expanded, onToggle, user
                       </div>
                     ))}
                     <span className="exp-detail-per-person">
-                      {money(expense.amount / splitMembers.length)} each
+                      {money(expense.amount / (expense.split.length || 1))} each
                     </span>
                   </div>
                 </div>
