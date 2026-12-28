@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/backend/lib/supabase/server';
-
-const AV_COLORS = [
-  '#FF6B4A', '#4C9AFF', '#9B7EDE', '#22B8A6',
-  '#E8B84B', '#E8546F', '#5AA8FF', '#FF8A5B',
-];
+import { readBody } from '@/backend/lib/http';
+import { memberRow } from '@/backend/lib/members';
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
@@ -14,7 +11,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { code } = await request.json();
+  const { code } = await readBody(request);
   if (!code || typeof code !== 'string') {
     return NextResponse.json({ error: 'Trip code is required' }, { status: 400 });
   }
@@ -49,19 +46,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ trip, message: 'Already a member' });
   }
 
-  const colorIdx = Math.abs(
-    user.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0)
-  ) % AV_COLORS.length;
-
   const { error: mErr } = await supabase
     .from('trip_members')
-    .insert({
-      trip_id: trip.id,
-      user_id: user.id,
-      name: user.user_metadata?.name || user.email?.split('@')[0] || 'Unknown',
-      color: AV_COLORS[colorIdx],
-      avatar_url: user.user_metadata?.avatar_url || null,
-    });
+    .insert(memberRow(trip.id, user));
+
+  // Unique violation: a double submit already added this user
+  if (mErr?.code === '23505') {
+    return NextResponse.json({ trip, message: 'Already a member' });
+  }
 
   if (mErr) {
     return NextResponse.json({ error: mErr.message }, { status: 500 });
