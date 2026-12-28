@@ -1,20 +1,22 @@
-'use client';
-
-import { FiMessageSquare } from 'react-icons/fi';
+import type { ReactNode } from 'react';
+import { FiFileText } from 'react-icons/fi';
 
 interface EmptyStateProps {
   title: string;
   subtitle: string;
+  icon?: ReactNode;
+  children?: ReactNode;
 }
 
-export default function EmptyState({ title, subtitle }: EmptyStateProps) {
+export default function EmptyState({ title, subtitle, icon, children }: EmptyStateProps) {
   return (
     <div className="empty-state">
-      <FiMessageSquare size={44} />
+      {icon ?? <FiFileText size={36} strokeWidth={1.5} />}
       <p>
-        <b style={{ color: '#EAF3F1', display: 'block', marginBottom: 4 }}>{title}</b>
+        <b>{title}</b>
         {subtitle}
       </p>
+      {children}
     </div>
   );
 }
