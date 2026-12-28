@@ -2,8 +2,8 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Member, Expense } from '@/lib/types';
-import { createClient } from '@/backend/lib/supabase/client';
+import { Expense } from '@/lib/types';
+import { logout, uploadAvatar } from '@/lib/account';
 
 interface User {
   id: string;
@@ -13,13 +13,12 @@ interface User {
 }
 
 interface ProfilePageProps {
-  members: Member[];
   expenses: Expense[];
   user: User;
   onAvatarChange: (url: string) => void;
 }
 
-export default function ProfilePage({ members, expenses, user, onAvatarChange }: ProfilePageProps) {
+export default function ProfilePage({ expenses, user, onAvatarChange }: ProfilePageProps) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -41,47 +40,23 @@ export default function ProfilePage({ members, expenses, user, onAvatarChange }:
   }, [user.name]);
 
   const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    await fetch('/api/auth/logout', { method: 'POST' });
+    await logout();
     router.push('/join');
   };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = ''; // lets the same file be picked again after a failure
     if (!file) return;
 
     setUploading(true);
-    const supabase = createClient();
-
-    const ext = file.name.split('.').pop() ?? 'png';
-    const path = `${user.id}/${Date.now()}.${ext}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from('avatars')
-      .upload(path, file, { upsert: true });
-
-    if (uploadError) {
-      alert('Upload failed: ' + uploadError.message);
+    try {
+      onAvatarChange(await uploadAvatar(user.id, file));
+    } catch (err) {
+      alert('Upload failed: ' + (err instanceof Error ? err.message : 'please try again.'));
+    } finally {
       setUploading(false);
-      return;
     }
-
-    const { data: urlData } = supabase.storage
-      .from('avatars')
-      .getPublicUrl(path);
-
-    const publicUrl = urlData.publicUrl;
-
-    // Save to user metadata
-    await fetch('/api/auth/update-user', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ avatar_url: publicUrl }),
-    });
-
-    onAvatarChange(publicUrl);
-    setUploading(false);
   };
 
   return (

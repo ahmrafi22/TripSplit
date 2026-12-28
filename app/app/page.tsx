@@ -128,7 +128,6 @@ export default function AppPage() {
                 <SettlePage members={members} expenses={expenses} />
               ) : (
                 <ProfilePage
-                  members={members}
                   expenses={expenses}
                   user={user!}
                   onAvatarChange={(url) => setUser((u) => u ? { ...u, avatar_url: url } : u)}

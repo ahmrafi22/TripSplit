@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Page, Expense, Member, TripRow } from '@/lib/types';
@@ -30,18 +30,19 @@ export default function TripDetailPage() {
 
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState<Page>('dashboard');
+  const [selectedPage, setPage] = useState<Page>('dashboard');
   const [direction, setDirection] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [trip, setTrip] = useState<TripRow | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [fetching, setFetching] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const isDesktop = bp === 'desktop';
   const isTablet = bp === 'tablet';
+  // Tablet has no Profile tab: the profile sits under Overview (e.g. after rotating a phone)
+  const page: Page = isTablet && selectedPage === 'profile' ? 'settle' : selectedPage;
 
   const pageOrder: Page[] = useMemo(
     () => isTablet ? ['dashboard', 'settle'] : ['dashboard', 'settle', 'profile'],
@@ -55,42 +56,47 @@ export default function TripDetailPage() {
     setPage(newPage);
   }, [page, pageOrder]);
 
-  const fetchTripData = useCallback(async () => {
-    setFetching(true);
-    try {
-      const res = await fetch(`/api/trips/${tripId}`);
-      if (!res.ok) {
-        router.replace('/trips');
-        return;
-      }
-      const data = await res.json();
-      setTrip(data.trip);
-      setMembers(data.members || []);
-      setExpenses(data.expenses || []);
-    } catch {
-      router.replace('/trips');
-    } finally {
-      setFetching(false);
-    }
-  }, [tripId, router]);
+  // Only the newest request may update state, so a slow older response can't undo it
+  const requestSeq = useRef(0);
 
   const refreshTripData = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/trips/${tripId}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      setTrip(data.trip);
-      setMembers(data.members || []);
-      const raw: Expense[] = data.expenses || [];
-      const unique = [...new Map(raw.map((e) => [e.id, e])).values()];
-      setExpenses(unique);
-    } catch { /* ignore */ }
-  }, [tripId]);
+    const seq = ++requestSeq.current;
+    const res = await fetch(`/api/trips/${tripId}`);
+    if (seq !== requestSeq.current) return;
+    if (!res.ok) {
+      // Trip deleted or no longer accessible; other errors keep what is on screen
+      if (res.status === 403 || res.status === 404) router.replace('/trips');
+      throw new Error('Could not load trip');
+    }
+    const data = await res.json();
+    if (seq !== requestSeq.current) return;
+    setTrip(data.trip);
+    setMembers(data.members || []);
+    setExpenses(data.expenses || []);
+  }, [tripId, router]);
+
+  const refreshQuietly = useCallback(
+    () => refreshTripData().catch(() => { /* next update retries */ }),
+    [refreshTripData]
+  );
 
   useEffect(() => {
     const supabase = createClient();
     let channel: ReturnType<typeof supabase.channel> | null = null;
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    // One save touches several rows, so wait for the burst to finish
+    const scheduleRefresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(refreshQuietly, 250);
+    };
+
+    // Phones drop the realtime connection in the background
+    const onVisible = () => {
+      if (channel && document.visibilityState === 'visible') scheduleRefresh();
+    };
+    document.addEventListener('visibilitychange', onVisible);
 
     supabase.auth.getUser().then(({ data }) => {
       if (cancelled) return;
@@ -105,31 +111,42 @@ export default function TripDetailPage() {
         avatar_url: data.user.user_metadata?.avatar_url ?? null,
       });
       setLoading(false);
-      fetchTripData();
+      refreshTripData()
+        .catch(() => { if (!cancelled) router.replace('/trips'); });
 
       channel = supabase
         .channel(`trip-${tripId}`)
         .on('postgres_changes',
           { event: '*', schema: 'public', table: 'expenses', filter: `trip_id=eq.${tripId}` },
-          () => refreshTripData()
+          scheduleRefresh
         )
         .on('postgres_changes',
           { event: '*', schema: 'public', table: 'trip_members', filter: `trip_id=eq.${tripId}` },
-          () => refreshTripData()
+          scheduleRefresh
+        )
+        // Splits are written after the expense row; without this, other devices
+        // could refetch too early and show an expense with nobody in it
+        .on('postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'expense_splits' },
+          scheduleRefresh
         )
         .subscribe();
     });
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
       if (channel) supabase.removeChannel(channel);
     };
-  }, [router, tripId, fetchTripData, refreshTripData]);
+  }, [router, tripId, refreshTripData, refreshQuietly]);
 
-  const handleAddExpense = useCallback(async (expense: Expense) => {
+  // Throws on failure so the sheet stays open with the user's input and shows the error
+  const saveExpense = useCallback(async (url: string, method: 'POST' | 'PATCH', expense: Expense) => {
+    let res: Response;
     try {
-      const res = await fetch(`/api/trips/${tripId}/expenses`, {
-        method: 'POST',
+      res = await fetch(url, {
+        method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title: expense.title,
@@ -139,54 +156,43 @@ export default function TripDetailPage() {
           split: expense.split,
         }),
       });
-      if (res.ok) {
-        await refreshTripData();
-      }
     } catch {
-      // ignore
+      throw new Error('Network error. Please try again.');
     }
+    if (!res.ok) {
+      const data = await res.json().catch(() => null);
+      throw new Error(data?.error || 'Could not save the expense. Please try again.');
+    }
+    await refreshQuietly();
     setSheetOpen(false);
     setEditingExpense(null);
-  }, [tripId, refreshTripData]);
+  }, [refreshQuietly]);
 
-  const handleUpdateExpense = useCallback(async (expense: Expense) => {
-    try {
-      const res = await fetch(`/api/trips/${tripId}/expenses/${expense.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: expense.title,
-          category: expense.category,
-          amount: expense.amount,
-          payers: expense.payers,
-          split: expense.split,
-        }),
-      });
-      if (res.ok) {
-        await refreshTripData();
-      }
-    } catch {
-      // ignore
-    }
-    setSheetOpen(false);
-    setEditingExpense(null);
-  }, [tripId, refreshTripData]);
+  const handleAddExpense = useCallback(
+    (expense: Expense) => saveExpense(`/api/trips/${tripId}/expenses`, 'POST', expense),
+    [saveExpense, tripId]
+  );
+
+  const handleUpdateExpense = useCallback(
+    (expense: Expense) => saveExpense(`/api/trips/${tripId}/expenses/${expense.id}`, 'PATCH', expense),
+    [saveExpense, tripId]
+  );
 
   const handleDeleteExpense = useCallback(async (expense: Expense) => {
+    if (!confirm(`Delete "${expense.title}"? This cannot be undone.`)) return;
     setDeletingId(expense.id);
     try {
       const res = await fetch(`/api/trips/${tripId}/expenses/${expense.id}`, {
         method: 'DELETE',
       });
-      if (res.ok) {
-        await refreshTripData();
-      }
+      if (!res.ok) throw new Error();
+      await refreshQuietly();
     } catch {
-      // ignore
+      alert('Could not delete the expense. Please try again.');
     } finally {
       setDeletingId(null);
     }
-  }, [tripId, refreshTripData]);
+  }, [tripId, refreshQuietly]);
 
   const handleEditExpense = useCallback((expense: Expense) => {
     setEditingExpense(expense);
@@ -212,21 +218,12 @@ export default function TripDetailPage() {
 
   const frameClass = isDesktop ? 'frame layout-desktop' : isTablet ? 'frame layout-tablet' : 'frame';
 
-  if (loading || fetching) {
+  // A failed first load redirects to /trips, so no trip here means it is still loading
+  if (loading || !trip) {
     return (
       <div className={frameClass}>
         <div className="app">
           <div className="auth-loading"><RandomLetterSwap label="Loading..." fontSize={28} /></div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!trip) {
-    return (
-      <div className={frameClass}>
-        <div className="app">
-          <div className="auth-loading">Trip not found</div>
         </div>
       </div>
     );
@@ -237,7 +234,12 @@ export default function TripDetailPage() {
     return (
       <div className={frameClass}>
         <div className="app">
-          <TopBar lastUpdate={latestUpdate} avatarUrl={user?.avatar_url} userName={user?.name} />
+          <TopBar
+            lastUpdate={latestUpdate}
+            avatarUrl={user?.avatar_url}
+            userName={user?.name}
+            onBack={() => router.push('/trips')}
+          />
           <DesktopTripView
             tripName={trip.name}
             members={patchedMembers}
@@ -250,7 +252,7 @@ export default function TripDetailPage() {
             user={user}
             onAvatarChange={(url) => {
               setUser((u) => u ? { ...u, avatar_url: url } : u);
-              refreshTripData();
+              refreshQuietly();
             }}
           />
         </div>
@@ -260,6 +262,7 @@ export default function TripDetailPage() {
           onClose={handleSheetClose}
           onSubmit={editingExpense ? handleUpdateExpense : handleAddExpense}
           editingExpense={editingExpense}
+        userId={user?.id}
         />
       </div>
     );
@@ -301,12 +304,11 @@ export default function TripDetailPage() {
                   <SettlePage members={patchedMembers} expenses={expenses} />
                   <div style={{ padding: '0 16px 24px' }}>
                     <ProfilePage
-                      members={patchedMembers}
                       expenses={expenses}
                       user={user!}
                       onAvatarChange={(url) => {
                         setUser((u) => u ? { ...u, avatar_url: url } : u);
-                        refreshTripData();
+                        refreshQuietly();
                       }}
                     />
                   </div>
@@ -315,12 +317,11 @@ export default function TripDetailPage() {
                 <SettlePage members={patchedMembers} expenses={expenses} />
               ) : (
                 <ProfilePage
-                  members={patchedMembers}
                   expenses={expenses}
                   user={user!}
                   onAvatarChange={(url) => {
                     setUser((u) => u ? { ...u, avatar_url: url } : u);
-                    refreshTripData();
+                    refreshQuietly();
                   }}
                 />
               )}
@@ -342,6 +343,7 @@ export default function TripDetailPage() {
         onClose={handleSheetClose}
         onSubmit={editingExpense ? handleUpdateExpense : handleAddExpense}
         editingExpense={editingExpense}
+        userId={user?.id}
       />
     </div>
   );
