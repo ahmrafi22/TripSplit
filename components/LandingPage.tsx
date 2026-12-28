@@ -78,6 +78,13 @@ export default function LandingPage() {
               ))}
             </div>
           </section>
+
+          <section className="ld-end">
+            <h2>Where to next?</h2>
+            <p>Start a trip, share the code, and enjoy the rest of it.</p>
+            <Link href="/join?mode=signup" className="ld-btn ld-btn-paper">Start a trip</Link>
+            <div className="ld-end-sky" aria-hidden><div className="ld-sun" /><div className="ld-ground" /></div>
+          </section>
         </main>
 
         <footer className="ld-foot">

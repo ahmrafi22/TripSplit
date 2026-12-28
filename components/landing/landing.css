@@ -1230,6 +1230,42 @@ html:has(.ld) {
   color: var(--ink-2);
 }
 
+/* ---------- Ending: the sun goes back down ---------- */
+.ld-end {
+  position: relative;
+  padding: 150px 20px 420px;
+  background: linear-gradient(180deg, #0B2725 0%, #1F4A4A 40%, #A5665A 76%, #FFB088 100%);
+  color: var(--on-deep);
+  text-align: center;
+  overflow: clip;
+}
+
+.ld-end h2 {
+  font-size: clamp(48px, 9.4vw, 132px);
+  letter-spacing: -0.06em;
+}
+
+.ld-end > p {
+  margin: 22px 0 32px;
+  color: #D5E4E1;
+  font-size: clamp(17px, 1.6vw, 21px);
+}
+
+.ld-end-sky {
+  position: absolute;
+  inset: auto 0 0;
+  height: 330px;
+}
+
+.ld-end .ld-sun {
+  top: 10px;
+}
+
+.ld-end .ld-ground {
+  height: 130px;
+  background: linear-gradient(180deg, #0F3330, #061716);
+}
+
 .ld-foot {
   position: relative;
   display: flex;
