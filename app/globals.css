@@ -2054,6 +2054,69 @@ input:focus {
   font-weight: 500;
 }
 
+/* ================= INSTALL CARD ================= */
+.install-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 16px 24px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.install-card-logo {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.install-card-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #A3BFB9;
+}
+
+.install-card-text b {
+  display: block;
+  font-size: 14px;
+  color: #EAF3F1;
+}
+
+.install-card-text svg {
+  display: inline;
+  vertical-align: -2px;
+}
+
+.install-card-btn {
+  min-height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 11px;
+  background: var(--coral);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.install-card-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: -6px;
+  border: none;
+  background: none;
+  color: #A3BFB9;
+  cursor: pointer;
+}
+
 /* ================= LOGIN PAGE WRAPPER ================= */
 .lp-page {
   width: 100%;

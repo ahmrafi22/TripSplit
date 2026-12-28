@@ -8,6 +8,7 @@ import { FiPlus, FiLogIn, FiLogOut, FiCopy, FiCheck, FiLoader, FiTrash2, FiArrow
 import { initials } from '@/lib/helpers';
 import { logout } from '@/lib/account';
 import Logo from '@/components/Logo';
+import InstallCard from '@/components/InstallCard';
 import RandomLetterSwap from '@/components/RandomLetterSwap';
 
 export default function TripsPage() {
@@ -273,6 +274,8 @@ export default function TripsPage() {
               ))
             )}
           </div>
+
+          <InstallCard />
         </div>
       </div>
     </div>
