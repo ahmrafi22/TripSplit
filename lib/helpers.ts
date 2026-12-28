@@ -1,4 +1,5 @@
-import { Balance, Expense, Member, Settlement, TimelineItem } from './types';
+import { AV_COLORS } from './constants';
+import { Balance, DayGroup, Expense, Member, Settlement, TimelineItem } from './types';
 
 export function money(n: number): string {
   const r = Math.round(n);
@@ -13,6 +14,27 @@ export function initials(name: string): string {
     .slice(0, 2)
     .join('')
     .toUpperCase();
+}
+
+/** Everyone keeps the same colour in every trip and in the header. */
+export function avatarColor(userId: string): string {
+  const sum = userId.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+  return AV_COLORS[sum % AV_COLORS.length];
+}
+
+// Two pairs of avatar colours can't be told apart at a small size
+const LOOKS_LIKE: Record<string, string> = { '#FF8A5B': '#FF6B4A', '#5AA8FF': '#4C9AFF' };
+const look = (color: string) => LOOKS_LIKE[color] ?? color;
+
+/** Two people on a trip can have been given the same colour; the later one gets a free one here. */
+export function withDistinctColors(members: Member[]): Member[] {
+  const firstWith = new Map<string, Member>();
+  for (const m of members) if (!firstWith.has(look(m.color))) firstWith.set(look(m.color), m);
+  const free = AV_COLORS.filter((color) => look(color) === color && !firstWith.has(color));
+
+  return members.map((m) =>
+    firstWith.get(look(m.color)) === m || free.length === 0 ? m : { ...m, color: free.shift()! }
+  );
 }
 
 export function dayGroupLabel(ts: number): string {
@@ -31,13 +53,14 @@ export function dayGroupLabel(ts: number): string {
 
 export function groupByDay(expenses: Expense[]): TimelineItem[] {
   const groups: TimelineItem[] = [];
-  let currentDay: string | null = null;
+  let day: DayGroup | undefined;
   for (const e of expenses) {
-    const day = dayGroupLabel(e.ts);
-    if (day !== currentDay) {
-      groups.push({ type: 'day', label: day });
-      currentDay = day;
+    const label = dayGroupLabel(e.ts);
+    if (label !== day?.label) {
+      day = { type: 'day', label, total: 0 };
+      groups.push(day);
     }
+    day.total += e.amount;
     groups.push({ type: 'expense', data: e });
   }
   return groups;

@@ -66,6 +66,7 @@ export interface Settlement {
 export interface DayGroup {
   type: 'day';
   label: string;
+  total: number;
 }
 
 export interface ExpenseItem {
