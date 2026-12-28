@@ -1,8 +1,9 @@
 'use client';
 
-import { Page } from '@/lib/types';
-import { FiDollarSign, FiUser, FiArrowLeft, FiPieChart } from 'react-icons/fi';
+import type { CSSProperties, ReactNode } from 'react';
+import { FiArrowLeft, FiPieChart, FiRepeat, FiUser } from 'react-icons/fi';
 import { BiTrip } from 'react-icons/bi';
+import { Page } from '@/lib/types';
 
 interface TabBarProps {
   active: Page;
@@ -11,38 +12,48 @@ interface TabBarProps {
   tabCount?: 2 | 3;
 }
 
-const threeTabs: { page: Page; icon: React.ReactNode; label: string }[] = [
-  { page: 'dashboard', icon: <BiTrip size={20} />, label: 'Trip' },
-  { page: 'settle', icon: <FiDollarSign size={20} />, label: 'Settle' },
+interface Tab {
+  page: Page;
+  icon: ReactNode;
+  label: string;
+}
+
+const threeTabs: Tab[] = [
+  { page: 'dashboard', icon: <BiTrip size={21} />, label: 'Trip' },
+  { page: 'settle', icon: <FiRepeat size={20} />, label: 'Settle' },
   { page: 'profile', icon: <FiUser size={20} />, label: 'Profile' },
 ];
 
-const twoTabs: { page: Page; icon: React.ReactNode; label: string }[] = [
-  { page: 'dashboard', icon: <BiTrip size={20} />, label: 'Trip' },
+const twoTabs: Tab[] = [
+  { page: 'dashboard', icon: <BiTrip size={21} />, label: 'Trip' },
   { page: 'settle', icon: <FiPieChart size={20} />, label: 'Overview' },
 ];
 
+/** Floats above the content. Leaving the trip is not a tab, so its button stands apart. */
 export default function TabBar({ active, onChange, onBack, tabCount = 3 }: TabBarProps) {
   const tabs = tabCount === 2 ? twoTabs : threeTabs;
+  const position = { '--tabs': tabs.length, '--active': tabs.findIndex((t) => t.page === active) };
 
   return (
-    <nav className="tabbar">
+    <nav className="tabbar" aria-label="Trip">
       {onBack && (
-        <button className="tab tab-back" onClick={onBack}>
-          <span className="tab-icon"><FiArrowLeft size={20} /></span>
-          <span className="tab-label">Back</span>
+        <button className="tab-back" onClick={onBack} aria-label="Back to your trips" title="Back to your trips">
+          <FiArrowLeft size={21} />
         </button>
       )}
-      {tabs.map((t) => (
-        <button
-          key={t.page}
-          className={`tab ${active === t.page ? 'active' : ''}`}
-          onClick={() => onChange(t.page)}
-        >
-          <span className="tab-icon">{t.icon}</span>
-          <span className="tab-label">{t.label}</span>
-        </button>
-      ))}
+      <div className="tab-dock" style={position as CSSProperties}>
+        {tabs.map((t) => (
+          <button
+            key={t.page}
+            className={`tab ${active === t.page ? 'active' : ''}`}
+            onClick={() => onChange(t.page)}
+            aria-current={active === t.page ? 'page' : undefined}
+          >
+            <span className="tab-icon">{t.icon}</span>
+            {t.label}
+          </button>
+        ))}
+      </div>
     </nav>
   );
 }
