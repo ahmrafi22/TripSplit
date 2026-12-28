@@ -44,7 +44,7 @@ export default function DashboardPage({
             {expenses.length} recorded
           </div>
         </div>
-        <button className="fab-inline" onClick={onAddExpense}>
+        <button className="fab-inline" onClick={onAddExpense} aria-label="Add expense">
           <FiPlus size={22} strokeWidth={2.5} color="#fff" />
         </button>
       </div>
