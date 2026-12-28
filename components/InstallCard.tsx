@@ -24,7 +24,7 @@ export default function InstallCard() {
         )}
       </div>
       {mode === 'prompt' && (
-        <button className="install-card-btn" onClick={promptInstall}>Install</button>
+        <button className="btn btn--small" onClick={promptInstall}>Install</button>
       )}
       <button className="install-card-close" onClick={dismissInstall} aria-label="Not now">
         <FiX size={16} />

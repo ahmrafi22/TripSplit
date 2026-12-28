@@ -2159,12 +2159,12 @@ summary {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 16px 8px;
-  padding: 9px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #CFE3DF;
-  font-size: 12.5px;
+  margin: 0 var(--gutter) 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--on-dark);
+  font-size: 13px;
   line-height: 1.4;
   animation: riseIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -2228,8 +2228,8 @@ summary {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin: 4px 8px 0 0;
-  font-size: 11px;
+  margin: 6px 10px 0 0;
+  font-size: 12px;
   font-weight: 600;
   color: #9A5B12;
 }
@@ -2244,17 +2244,13 @@ summary {
   color: #C22F4C;
 }
 
-@keyframes flagIn {
-  from { opacity: 0; }
-}
-
 .exp-note {
-  margin: 0 0 10px;
+  margin: 0;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #FBEFD9;
   color: #6B4310;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -2277,12 +2273,12 @@ summary {
 }
 
 .settle-notice {
-  margin: 0 16px 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  margin: 0 var(--gutter) 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
   background: rgba(255, 170, 107, 0.16);
   color: #FFD9BF;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -2290,20 +2286,16 @@ summary {
   margin-inline: 0;
 }
 
-.trip-card-meta--ended {
-  color: #FFB99A;
-}
-
 /* ================= INSTALL CARD ================= */
 .install-card {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 4px 16px 24px;
+  margin: 4px var(--gutter) 24px;
   padding: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  background: var(--surface);
 }
 
 .install-card-logo {
@@ -2315,15 +2307,15 @@ summary {
 .install-card-text {
   flex: 1;
   min-width: 0;
-  font-size: 12.5px;
+  color: var(--on-dark-2);
+  font-size: 13px;
   line-height: 1.45;
-  color: #A3BFB9;
 }
 
 .install-card-text b {
   display: block;
+  color: var(--on-dark);
   font-size: 14px;
-  color: #EAF3F1;
 }
 
 .install-card-text svg {
@@ -2331,29 +2323,16 @@ summary {
   vertical-align: -2px;
 }
 
-.install-card-btn {
-  min-height: 38px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 11px;
-  background: var(--coral);
-  color: #fff;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .install-card-close {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  margin-right: -6px;
+  width: 36px;
+  height: 40px;
+  margin-right: -8px;
   border: none;
   background: none;
-  color: #A3BFB9;
+  color: var(--on-dark-3);
   cursor: pointer;
 }
 
