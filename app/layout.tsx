@@ -27,6 +27,7 @@ export const metadata: Metadata = {
   description: 'Split expenses easily on group trips',
   icons: {
     icon: '/favicon.svg',
+    apple: '/apple-icon.png',
   },
   appleWebApp: {
     capable: true,
