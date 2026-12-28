@@ -1,8 +1,13 @@
 import { createClient } from '@/backend/lib/supabase/server';
+import { readBody } from '@/backend/lib/http';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
-  const { email, password } = await request.json();
+  const { email, password } = await readBody(request);
+
+  if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+    return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
+  }
 
   const supabase = await createClient();
 
