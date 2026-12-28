@@ -1,17 +1,28 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import LoginPage from '@/components/LoginPage';
 
-export default function JoinPage() {
+function Join() {
   const router = useRouter();
+  const mode = useSearchParams().get('mode') === 'signup' ? 'signup' : 'login';
 
   return (
+    <LoginPage
+      initialMode={mode}
+      onBack={() => router.push('/')}
+      onAuthed={() => router.push('/trips')}
+    />
+  );
+}
+
+export default function JoinPage() {
+  return (
     <div className="lp-page">
-      <LoginPage
-        onBack={() => router.push('/')}
-        onAuthed={() => router.push('/trips')}
-      />
+      <Suspense>
+        <Join />
+      </Suspense>
     </div>
   );
 }

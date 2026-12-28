@@ -10,11 +10,13 @@ type Mode = 'login' | 'signup';
 export default function LoginPage({
   onBack,
   onAuthed,
+  initialMode = 'login',
 }: {
   onBack: () => void;
   onAuthed: () => void;
+  initialMode?: Mode;
 }) {
-  const [mode, setMode] = useState<Mode>('login');
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
