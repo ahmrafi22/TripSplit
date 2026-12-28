@@ -1750,7 +1750,7 @@ body {
 }
 
 .empty-state svg {
-  margin-bottom: 12px;
+  margin: 0 auto 12px;
   opacity: 0.7;
 }
 
