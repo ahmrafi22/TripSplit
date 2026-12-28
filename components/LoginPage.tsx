@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { createClient } from '@/backend/lib/supabase/client';
-import { FiArrowLeft } from 'react-icons/fi';
+import { FiArrowLeft, FiEye, FiEyeOff, FiLoader } from 'react-icons/fi';
 import Logo from './Logo';
 
 type Mode = 'login' | 'signup';
@@ -20,6 +20,7 @@ export default function LoginPage({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
@@ -91,8 +92,8 @@ export default function LoginPage({
     <div className="lp-login-page">
       <div className="lp-login-bg" />
 
-      <button className="lp-login-back" onClick={onBack} aria-label="Back">
-        <FiArrowLeft size={20} />
+      <button className="icon-btn lp-login-back" onClick={onBack} aria-label="Back">
+        <FiArrowLeft size={18} />
       </button>
 
       <div className="lp-login-card">
@@ -101,15 +102,17 @@ export default function LoginPage({
           <span className="lp-login-brand-name">TripSplit</span>
         </div>
 
-        <div className="lp-login-tabs">
+        <div className="lp-login-tabs" data-mode={mode}>
           <button
             className={`lp-login-tab ${mode === 'login' ? 'active' : ''}`}
+            aria-pressed={mode === 'login'}
             onClick={() => { setMode('login'); setError(''); setNotice(''); }}
           >
             Log In
           </button>
           <button
             className={`lp-login-tab ${mode === 'signup' ? 'active' : ''}`}
+            aria-pressed={mode === 'signup'}
             onClick={() => { setMode('signup'); setError(''); setNotice(''); }}
           >
             Sign Up
@@ -147,22 +150,32 @@ export default function LoginPage({
 
           <div className="lp-field">
             <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              placeholder="Min 6 characters"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-            />
+            <div className="lp-password">
+              <input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Min 6 characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                autoCapitalize="none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+              </button>
+            </div>
           </div>
 
           {error && <p className="lp-login-error" role="alert">{error}</p>}
           {notice && <p className="lp-login-notice" role="status">{notice}</p>}
 
-          <button type="submit" className="lp-submit-btn" disabled={loading}>
+          <button type="submit" className="btn btn--wide" disabled={loading}>
             {loading
-              ? 'Please wait…'
+              ? <><FiLoader size={17} className="spin" /> Please wait…</>
               : mode === 'login'
                 ? 'Log In'
                 : 'Create Account'}

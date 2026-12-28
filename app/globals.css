@@ -2358,24 +2358,23 @@ summary {
 }
 
 /* ================= LOGIN PAGE WRAPPER ================= */
+/* Scrolls, because a small phone with its keyboard open can't fit the whole form */
 .lp-page {
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  overflow: hidden;
+  overflow-y: auto;
   background: var(--bg-0);
 }
 
 /* ================= LOGIN PAGE (centered card) ================= */
 .lp-login-page {
-  min-height: 100vh;
-  min-height: 100dvh;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  position: relative;
-  background: var(--bg-0);
+  min-height: 100%;
+  padding: 76px 20px 24px;
 }
 
 .lp-login-bg {
@@ -2385,44 +2384,25 @@ summary {
     radial-gradient(120% 90% at 15% -10%, #164945 0%, transparent 55%),
     radial-gradient(120% 90% at 100% 110%, #0A211F 0%, transparent 60%),
     var(--bg-0);
-  z-index: 0;
 }
 
 .lp-login-back {
-  position: fixed;
-  top: 20px;
-  left: 20px;
-  z-index: 10;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #7FA098;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-}
-
-.lp-login-back:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #EAF3F1;
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 1;
 }
 
 .lp-login-card {
   position: relative;
-  z-index: 1;
   width: 100%;
   max-width: 420px;
-  background: rgba(15, 51, 48, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 32px 24px 24px;
+  border: 1px solid var(--hairline);
   border-radius: 28px;
-  padding: 36px 28px 28px;
-  animation: riseIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  background: rgba(20, 62, 58, 0.72);
+  box-shadow: 0 30px 60px -30px rgba(3, 14, 13, 0.8);
+  animation: riseIn 0.5s var(--ease) both;
 }
 
 .lp-login-brand {
@@ -2437,45 +2417,52 @@ summary {
   width: 40px;
   height: 40px;
   flex-shrink: 0;
-  border-radius: 9.4px;
-  box-shadow: 0 6px 16px -4px rgba(255, 107, 74, 0.5);
 }
 
 .lp-login-brand-name {
-  font-family: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 20px;
-  color: #EAF3F1;
+  color: var(--on-dark);
+  font: 700 21px var(--display);
   letter-spacing: -0.02em;
 }
 
 .lp-login-tabs {
-  display: flex;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 14px;
-  padding: 4px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   margin-bottom: 24px;
-  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(3, 14, 13, 0.32);
+}
+
+/* Slides to the chosen side */
+.lp-login-tabs::before {
+  content: '';
+  position: absolute;
+  inset: 4px 50% 4px 4px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: transform 0.28s var(--ease);
+}
+
+.lp-login-tabs[data-mode='signup']::before {
+  transform: translateX(100%);
 }
 
 .lp-login-tab {
-  flex: 1;
-  padding: 10px 0;
+  position: relative;
+  min-height: 42px;
   border: none;
   border-radius: 11px;
-  background: transparent;
-  color: #5E8A82;
-  font-size: 13.5px;
-  font-weight: 600;
-  font-family: var(--font-inter), 'Inter', sans-serif;
+  background: none;
+  color: var(--on-dark-2);
+  font: 600 14px var(--font-inter), 'Inter', sans-serif;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s;
 }
 
 .lp-login-tab.active {
-  background: rgba(255, 107, 74, 0.15);
-  color: var(--coral);
-  font-weight: 700;
+  color: #fff;
 }
 
 .lp-login-form {
@@ -2486,95 +2473,92 @@ summary {
 
 .lp-field label {
   display: block;
-  font-size: 11px;
-  font-weight: 700;
-  color: #7FA098;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
+  color: var(--on-dark-2);
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.lp-field input {
+.lp-field input,
+.trips-form input {
   width: 100%;
-  border: 1.5px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.05);
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
-  padding: 13px 14px;
-  font-size: 14.5px;
-  font-family: var(--font-inter), 'Inter', sans-serif;
-  color: #EAF3F1;
   outline: none;
-  transition: border-color 0.2s ease;
+  background: rgba(3, 14, 13, 0.25);
+  color: var(--on-dark);
+  font: 500 16px var(--font-inter), 'Inter', sans-serif;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.lp-field input::placeholder {
-  color: #4A7068;
+:is(.lp-field, .trips-form) input::placeholder {
+  color: #86A59E;
 }
 
-.lp-field input:focus {
+:is(.lp-field, .trips-form) input:focus {
   border-color: var(--coral);
+  box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.22);
+}
+
+.lp-password {
+  position: relative;
+}
+
+.lp-password input {
+  padding-right: 52px;
+}
+
+.lp-password button {
+  position: absolute;
+  inset: 0 2px 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  border: none;
+  background: none;
+  color: var(--on-dark-3);
+  cursor: pointer;
+}
+
+.lp-login-error,
+.lp-login-notice {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
 }
 
 .lp-login-error {
-  color: var(--rose);
-  font-size: 12px;
-  font-weight: 600;
-  margin: 0;
+  color: #FFA79B;
 }
 
 .lp-login-notice {
-  color: #14776B;
-  font-size: 12px;
-  font-weight: 600;
-  margin: 0;
+  color: #6FE3D1;
 }
 
-.lp-submit-btn {
-  width: 100%;
-  background: linear-gradient(150deg, var(--coral), #FF8759);
-  color: #fff;
-  border: none;
-  padding: 15px;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  box-shadow: var(--shadow-fab);
-  transition: transform 0.15s;
+.lp-login-form .btn {
+  min-height: 52px;
   margin-top: 4px;
 }
 
-.lp-submit-btn:active {
-  transform: scale(0.97);
-}
-
-.lp-submit-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
 .lp-login-switch {
+  margin: 14px 0 0;
+  color: var(--on-dark-2);
+  font-size: 13.5px;
   text-align: center;
-  font-size: 12.5px;
-  color: #5E8A82;
-  margin: 20px 0 0;
 }
 
 .lp-login-switch-link {
-  background: none;
+  padding: 10px 4px;
   border: none;
-  color: var(--coral);
+  background: none;
+  color: #FF9A80;
+  font: inherit;
   font-weight: 700;
-  font-size: 12.5px;
-  font-family: var(--font-inter), 'Inter', sans-serif;
   cursor: pointer;
-  padding: 0;
-}
-
-.lp-login-switch-link:active {
-  opacity: 0.7;
 }
 
 /* ================= TRIPS PAGE ================= */
