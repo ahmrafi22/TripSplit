@@ -1,9 +1,12 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { memo, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Expense } from '@/lib/types';
-import { logout, uploadAvatar } from '@/lib/account';
+import { FiCamera, FiLoader, FiLogOut } from 'react-icons/fi';
+import { Expense, Member } from '@/lib/types';
+import { logout } from '@/lib/account';
+import { avatarColor, balances, initials, money } from '@/lib/helpers';
+import { usePhoto } from '@/lib/usePhoto';
 
 interface User {
   id: string;
@@ -14,98 +17,88 @@ interface User {
 
 interface ProfilePageProps {
   expenses: Expense[];
+  members?: Member[];
   user: User;
   onAvatarChange: (url: string) => void;
 }
 
-export default function ProfilePage({ expenses, user, onAvatarChange }: ProfilePageProps) {
+function ProfilePage({ expenses, members, user, onAvatarChange }: ProfilePageProps) {
   const router = useRouter();
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
+  const photo = usePhoto(user.id, onAvatarChange);
 
-  const lastUpdate = useMemo(() => {
-    if (expenses.length === 0) return null;
-    const latest = Math.max(...expenses.map((e) => e.ts));
-    return new Date(latest);
-  }, [expenses]);
+  const me = members?.find((m) => m.user_id === user.id);
+  const mine = useMemo(
+    () => me && balances(members!, expenses).find((b) => b.id === me.id),
+    [me, members, expenses]
+  );
 
-  const initials = useMemo(() => {
-    if (!user.name) return '??';
-    return user.name
-      .split(' ')
-      .map((w) => w[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  }, [user.name]);
+  const lastUpdate = useMemo(
+    () => (expenses.length > 0 ? new Date(Math.max(...expenses.map((e) => e.ts))) : null),
+    [expenses]
+  );
 
   const handleLogout = async () => {
     if (await logout()) router.push('/join');
   };
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = ''; // lets the same file be picked again after a failure
-    if (!file) return;
-
-    setUploading(true);
-    try {
-      onAvatarChange(await uploadAvatar(user.id, file));
-    } catch (err) {
-      alert('Upload failed: ' + (err instanceof Error ? err.message : 'please try again.'));
-    } finally {
-      setUploading(false);
-    }
-  };
-
   return (
     <div className="profile-page">
-      {lastUpdate && (
-        <div className="profile-last-update">
-          Last updated{' '}
-          {lastUpdate.toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-          })}
-          {' at '}
-          {lastUpdate.toLocaleTimeString('en-US', {
-            hour: 'numeric',
-            minute: '2-digit',
-          })}
-        </div>
-      )}
       <div className="profile-header">
-        <div className="profile-avatar-big">
-          {user.avatar_url ? (
-            <img src={user.avatar_url} alt="Profile" className="profile-avatar-img" />
-          ) : (
-            <span>{initials}</span>
-          )}
+        <div className="profile-avatar-wrap">
+          <div className="profile-avatar-big" style={{ background: me?.color ?? avatarColor(user.id) }}>
+            {user.avatar_url
+              ? <img src={user.avatar_url} alt="Profile" className="profile-avatar-img" />
+              : <span>{user.name ? initials(user.name) : '??'}</span>}
+          </div>
+          <button
+            className="profile-camera"
+            onClick={photo.choose}
+            disabled={photo.uploading}
+            aria-label={user.avatar_url ? 'Change photo' : 'Upload photo'}
+          >
+            {photo.uploading ? <FiLoader size={16} className="spin" /> : <FiCamera size={16} />}
+          </button>
         </div>
         <h2 className="profile-name">{user.name || 'User'}</h2>
         <p className="profile-email">{user.email}</p>
       </div>
 
-      <input
-        ref={fileRef}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={handleUpload}
-      />
+      {mine && (
+        <dl className="profile-stats" aria-label="You on this trip">
+          <div><dt>You paid</dt><dd>{money(mine.paid)}</dd></div>
+          <div><dt>Your share</dt><dd>{money(mine.share)}</dd></div>
+          <div>
+            <dt>{mine.balance > 0.5 ? 'You get back' : mine.balance < -0.5 ? 'You owe' : 'Balance'}</dt>
+            <dd className={mine.balance > 0.5 ? 'pos' : mine.balance < -0.5 ? 'neg' : ''}>
+              {money(Math.abs(mine.balance))}
+            </dd>
+          </div>
+        </dl>
+      )}
 
-      <button
-        className="profile-upload-btn"
-        onClick={() => fileRef.current?.click()}
-        disabled={uploading}
-      >
-        {uploading ? 'Uploading…' : user.avatar_url ? 'Change Photo' : 'Upload Photo'}
-      </button>
+      <input {...photo.inputProps} />
 
-      <button className="profile-logout" onClick={handleLogout}>
-        Log Out
-      </button>
+      <div className="profile-buttons">
+        <button className="btn btn--quiet" onClick={photo.choose} disabled={photo.uploading}>
+          <FiCamera size={17} />
+          {photo.uploading ? 'Uploading…' : user.avatar_url ? 'Change Photo' : 'Upload Photo'}
+        </button>
+        <button className="btn btn--danger" onClick={handleLogout}>
+          <FiLogOut size={17} />
+          Log Out
+        </button>
+      </div>
+
+      {lastUpdate && (
+        <div className="profile-last-update">
+          Last updated{' '}
+          {lastUpdate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+          {' at '}
+          {lastUpdate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+        </div>
+      )}
     </div>
   );
 }
+
+export default memo(ProfilePage);

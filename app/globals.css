@@ -1223,180 +1223,31 @@ summary {
 
 /* ================= PROFILE PAGE ================= */
 .profile-page {
-  padding: 8px 16px 20px;
-}
-
-.profile-last-update {
-  font-size: 11px;
-  color: #5E8A82;
-  text-align: center;
-  padding: 16px 0 0;
-  font-weight: 500;
-  animation: riseIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  padding: 12px var(--gutter) 8px;
 }
 
 .profile-header {
+  padding: 12px 0 24px;
   text-align: center;
-  padding: 20px 0 24px;
-  animation: riseIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.profile-name {
-  font-family: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 20px;
-  color: #EAF3F1;
-  margin: 0;
+.profile-avatar-wrap {
+  position: relative;
+  width: 88px;
+  margin: 0 auto 14px;
 }
 
-.profile-email {
-  font-size: 13px;
-  color: #7FA098;
-  margin: 4px 0 0;
-}
-
-.profile-logout {
-  display: block;
-  width: calc(100% - 40px);
-  margin: 32px auto 0;
-  padding: 14px;
-  border: 1.5px solid #FF6B6B44;
-  background: #FF6B6B11;
-  color: #FF6B6B;
-  border-radius: 14px;
-  font-size: 14px;
-  font-weight: 600;
-  font-family: var(--font-inter), 'Inter', sans-serif;
-  cursor: pointer;
-  transition: background 0.15s, transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.profile-logout:active {
-  background: #FF6B6B22;
-  transform: scale(0.97);
-}
-
-.profile-sub {
-  font-size: 12px;
-  color: #7FA098;
-  margin: 4px 0 0;
-}
-
-.auth-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  color: #7FA098;
-  font-size: 28px;
-}
-
-.profile-stats {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 24px;
-  animation: riseIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
-}
-
-.profile-stat {
-  flex: 1;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 16px;
-  padding: 14px 10px;
-  text-align: center;
-  border: 1px solid rgba(255, 255, 255, 0.04);
-}
-
-.profile-stat-val {
-  display: block;
-  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
-  font-weight: 700;
-  font-size: 17px;
-  color: #EAF3F1;
-  letter-spacing: -0.02em;
-}
-
-.profile-stat-label {
-  display: block;
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #5E8A82;
-  font-weight: 600;
-  margin-top: 4px;
-}
-
-.profile-section {
-  animation: riseIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
-}
-
-.profile-section-title {
-  font-family: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 14px;
-  color: #EAF3F1;
-  margin: 0 0 12px;
-  padding: 0 2px;
-}
-
-.profile-balances {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.profile-balance-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 14px;
-  padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.03);
-}
-
-.profile-balance-name {
-  flex: 1;
-  font-size: 13px;
-  font-weight: 600;
-  color: #EAF3F1;
-}
-
-.profile-balance-amt {
-  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
-  font-weight: 700;
-  font-size: 13px;
-}
-
-.profile-balance-amt.pos {
-  color: #34D4BD;
-}
-
-.profile-balance-amt.neg {
-  color: #FF6B4A;
-}
-
-.profile-balance-amt.zero {
-  color: #5E8A82;
-}
-
-/* ================= PROFILE AVATAR ================= */
 .profile-avatar-big {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--coral), #FF8F6E);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 12px;
-  font-family: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 22px;
-  color: #fff;
-  box-shadow: 0 8px 24px -6px rgba(255, 107, 74, 0.5);
-  border: 3px solid #fff;
+  width: 88px;
+  height: 88px;
   overflow: hidden;
+  border-radius: 50%;
+  background: var(--coral);
+  color: #fff;
+  font: 700 28px var(--display);
 }
 
 .profile-avatar-img {
@@ -1405,31 +1256,83 @@ summary {
   object-fit: cover;
 }
 
-.profile-upload-btn {
-  display: block;
-  width: calc(100% - 40px);
-  margin: 20px auto 0;
-  padding: 14px;
-  background: linear-gradient(150deg, var(--coral), #FF8759);
-  color: #fff;
-  border: none;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 700;
-  font-family: var(--font-inter), 'Inter', sans-serif;
+.profile-camera {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--bg-1);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
   cursor: pointer;
-  box-shadow: var(--shadow-fab);
-  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.profile-upload-btn:active {
-  transform: scale(0.97);
+.profile-name {
+  margin: 0;
+  color: var(--on-dark);
+  font: 700 21px var(--display);
+  letter-spacing: -0.02em;
 }
 
-.profile-upload-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
+.profile-email {
+  margin: 4px 0 0;
+  color: var(--on-dark-3);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 24px;
+  padding: 16px 4px;
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.profile-stats dt {
+  color: var(--on-dark-3);
+  font-size: 12px;
+}
+
+.profile-stats dd {
+  margin: 4px 0 0;
+  color: var(--on-dark);
+  font: 700 16px var(--mono);
+  letter-spacing: -0.02em;
+}
+
+.profile-stats > div + div {
+  border-left: 1px solid var(--hairline);
+}
+
+.profile-stats .pos { color: #4FDDC8; }
+.profile-stats .neg { color: #FF9A80; }
+
+.profile-buttons {
+  display: grid;
+  gap: 10px;
+}
+
+.profile-last-update {
+  padding-top: 20px;
+  color: var(--on-dark-3);
+  font-size: 12px;
+  text-align: center;
+}
+
+.auth-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
 }
 
 /* ================= SETTLE TABLE ================= */
