@@ -57,12 +57,17 @@ export async function GET(
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { data: membership } = await supabase
+  const { data: membership, error: msErr } = await supabase
     .from('trip_members')
     .select('id')
     .eq('trip_id', id)
     .eq('user_id', user.id)
     .maybeSingle();
+
+  // Devices drop their saved copy of a trip on 403 and 404, so only answer that when it is certain
+  if (msErr) {
+    return NextResponse.json({ error: msErr.message }, { status: 500 });
+  }
 
   if (!membership) {
     return NextResponse.json({ error: 'Not a member of this trip' }, { status: 403 });
@@ -72,10 +77,14 @@ export async function GET(
     .from('trips')
     .select('*')
     .eq('id', id)
-    .single();
+    .maybeSingle();
 
-  if (tErr || !trip) {
-    return NextResponse.json({ error: tErr?.message || 'Trip not found' }, { status: 404 });
+  if (tErr) {
+    return NextResponse.json({ error: tErr.message }, { status: 500 });
+  }
+
+  if (!trip) {
+    return NextResponse.json({ error: 'Trip not found' }, { status: 404 });
   }
 
   const { data: members, error: mErr } = await supabase
