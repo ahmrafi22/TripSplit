@@ -48,6 +48,7 @@ interface AddExpenseSheetProps {
   onClose: () => void;
   onSubmit: (expense: Expense) => Promise<void>;
   editingExpense?: Expense | null;
+  userId?: string;
 }
 
 function formFromExpense(e: Expense): ExpenseForm {
@@ -69,17 +70,32 @@ export default function AddExpenseSheet({
   onClose,
   onSubmit,
   editingExpense,
+  userId,
 }: AddExpenseSheetProps) {
   const [form, setForm] = useState<ExpenseForm>(() => newForm(members));
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (open) {
-      setForm(editingExpense ? formFromExpense(editingExpense) : newForm(members));
+  // Reset only when the sheet opens or switches expense. Realtime updates replace
+  // `members` while the user is typing and must not wipe the form.
+  const formKey = open ? editingExpense?.id ?? 'new' : null;
+  const [lastKey, setLastKey] = useState<string | null>(null);
+  if (formKey !== lastKey) {
+    setLastKey(formKey);
+    if (formKey) {
+      setForm(editingExpense ? formFromExpense(editingExpense) : newForm(members, userId));
       setError('');
     }
-  }, [open, members, editingExpense]);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
 
   const suggestions = useMemo(() => {
     return SUGGESTIONS[form.category] || SUGGESTIONS.food;
@@ -118,7 +134,7 @@ export default function AddExpenseSheet({
   async function handleSubmit() {
     const total = parseFloat(form.amount);
     const title = form.title.trim() || suggestions[Math.floor(Math.random() * suggestions.length)];
-    if (!total || total <= 0) {
+    if (!Number.isFinite(total) || total <= 0) {
       setError('Enter a valid amount.');
       return;
     }
@@ -139,6 +155,10 @@ export default function AddExpenseSheet({
         id,
         amount: parseFloat(form.payerAmounts[id]) || 0,
       }));
+      if (payers.some((p) => p.amount < 0)) {
+        setError('Payer amounts cannot be negative.');
+        return;
+      }
       const sum = payers.reduce((s, p) => s + p.amount, 0);
       if (Math.abs(sum - total) > 0.5) {
         setError(
@@ -148,6 +168,7 @@ export default function AddExpenseSheet({
       }
     }
 
+    setError('');
     setSubmitting(true);
     try {
       await onSubmit({
@@ -160,6 +181,8 @@ export default function AddExpenseSheet({
         payers,
         split: form.splitIds,
       });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -174,9 +197,9 @@ export default function AddExpenseSheet({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="sheet">
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={editingExpense ? 'Edit Expense' : 'Add Expense'}>
         <div className="sheet-handle" />
-        <button className="close-x" onClick={onClose}>
+        <button className="close-x" onClick={onClose} aria-label="Close">
           <FiX size={18} color="#12302D" strokeWidth={2.5} />
         </button>
         <div className="sheet-title">{editingExpense ? 'Edit Expense' : 'Add Expense'}</div>
@@ -244,6 +267,7 @@ export default function AddExpenseSheet({
               <button
                 key={m.id}
                 className={`person-chip ${form.payerIds.includes(m.id) ? 'active' : ''}`}
+                aria-pressed={form.payerIds.includes(m.id)}
                 onClick={() => togglePayer(m.id)}
               >
                 <Avatar member={m} size={24} />
@@ -294,6 +318,7 @@ export default function AddExpenseSheet({
               <button
                 key={m.id}
                 className={`person-chip ${form.splitIds.includes(m.id) ? 'active' : ''}`}
+                aria-pressed={form.splitIds.includes(m.id)}
                 onClick={() => toggleSplit(m.id)}
               >
                 <Avatar member={m} size={24} />

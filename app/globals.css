@@ -1789,7 +1789,9 @@ body {
   border-radius: 26px 26px 0 0;
   padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
   transform: translateY(100%);
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Hidden while closed so its fields can't be reached with Tab */
+  visibility: hidden;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.3s;
   max-height: 88vh;
   overflow-y: auto;
 }
@@ -1807,6 +1809,7 @@ body {
 }
 
 .sheet-backdrop.open .sheet {
+  visibility: visible;
   transform: translateY(0);
 }
 

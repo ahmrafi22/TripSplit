@@ -70,12 +70,13 @@ export function seedTrip(): Trip {
   return { name: 'Sylhet Weekend Getaway' };
 }
 
-export function newForm(members: Member[]): ExpenseForm {
+export function newForm(members: Member[], userId?: string): ExpenseForm {
+  const payer = members.find((m) => userId && m.user_id === userId) ?? members[0];
   return {
     title: '',
     amount: '',
     category: 'food',
-    payerIds: members[0] ? [members[0].id] : [],
+    payerIds: payer ? [payer.id] : [],
     payerAmounts: {},
     splitIds: members.map((m) => m.id),
   };
