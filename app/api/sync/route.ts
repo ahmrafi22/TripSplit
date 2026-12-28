@@ -17,7 +17,9 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 /** Bad data, broken references and missing permission fail the same way every time. */
 function fromError(id: string, error: PostgrestError): SyncResult {
   const permanent = /^(22|23)/.test(error.code) || error.code === '42501';
-  return { id, status: permanent ? 'refused' : 'retry', error: error.message };
+  return permanent
+    ? { id, status: 'refused', error: 'The server did not accept this change' }
+    : { id, status: 'retry', error: error.message };
 }
 
 /** Applies changes that were made on a device, possibly offline and possibly sent before. */
