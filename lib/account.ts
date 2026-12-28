@@ -1,6 +1,7 @@
 'use client';
 
 import { createClient } from '@/backend/lib/supabase/client';
+import { ask } from './dialog';
 import { forgetAccount, getState } from './offline/store';
 
 const PHOTO_SIZE = 512;
@@ -29,7 +30,7 @@ async function shrinkPhoto(file: File): Promise<Blob> {
 /** Uploads a profile photo, saves it to the account and returns its public URL. Throws on failure. */
 export async function uploadAvatar(userId: string, file: File): Promise<string> {
   if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.');
-  if (getState().offline) throw new Error('changing your photo needs internet.');
+  if (getState().offline) throw new Error('Changing your photo needs internet.');
 
   const supabase = createClient();
   const photo = await shrinkPhoto(file);
@@ -61,7 +62,12 @@ export async function logout(): Promise<boolean> {
   const { changes, offline } = getState();
   if (changes.length > 0) {
     const what = changes.length === 1 ? '1 change hasn’t' : `${changes.length} changes haven’t`;
-    if (!confirm(`${what} synced yet and will be lost if you log out now. Log out anyway?`)) return false;
+    const sure = await ask({
+      title: 'Log out and lose changes?',
+      text: `${what} synced yet and will be lost if you log out now.`,
+      confirm: 'Log out',
+    });
+    if (!sure) return false;
   }
 
   try {
