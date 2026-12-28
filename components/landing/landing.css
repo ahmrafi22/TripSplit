@@ -54,7 +54,8 @@ html:has(.ld) {
   text-wrap: balance;
 }
 
-.ld h2 {
+/* None of these are for the app's own headings inside the demos */
+.ld h2:where(:not(.frame *)) {
   font-size: clamp(36px, 5.2vw, 68px);
   line-height: 1.02;
   letter-spacing: -0.045em;
@@ -484,8 +485,18 @@ html:has(.ld) {
   max-height: 88%;
 }
 
-.ld .layout-desktop .col-side {
-  max-height: none;
+.ld .frame .panel-head {
+  margin-bottom: 12px;
+}
+
+/* Clear of the floating tab bar */
+.ld-phone .scroll {
+  padding-bottom: 100px;
+}
+
+/* The demos are pictures of the app; their scrollbars would give that away */
+.ld .frame * {
+  scrollbar-width: none;
 }
 
 /* ---------- Scroll story ---------- */
@@ -630,7 +641,7 @@ html:has(.ld) {
   color: var(--on-deep);
 }
 
-.ld-try h2 {
+.ld-try h2:where(:not(.frame *)) {
   font-size: clamp(34px, 4.4vw, 58px);
 }
 
@@ -1053,9 +1064,8 @@ html:has(.ld) {
   box-shadow: -18px 34px 50px -14px rgba(2, 12, 11, 0.7), -2px 3px 0 #D8D0BE;
 }
 
-.ld-pass .pass::before,
-.ld-pass .pass::after {
-  background: #14433D;
+.ld-pass {
+  --hole: #14433D;
 }
 
 /* Categories */
