@@ -34,7 +34,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Requires a Supabase project — copy `.env.example` to `.env` and add your Supabase URL and anon key.
+Requires a Supabase project — copy `.env.example` to `.env` and add your Supabase URL and anon key. Then run the SQL files in `supabase/migrations` in order, and create a public Storage bucket named `avatars` for profile photos.
 
 ## License
 
