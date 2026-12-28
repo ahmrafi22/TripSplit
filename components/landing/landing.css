@@ -214,3 +214,56 @@ html:has(.ld) {
   font-size: 19px;
   letter-spacing: -0.03em;
 }
+
+/* ---------- Phone ---------- */
+.ld-phone {
+  --ps: inherit;
+  width: calc(375px * var(--ps, 0.84) + 20px);
+  height: calc(790px * var(--ps, 0.84) + 20px);
+  padding: 10px;
+  border-radius: calc(54px * var(--ps, 0.84) + 10px);
+  background: linear-gradient(145deg, #2F5551, #0A1D1C 28%, #0A1D1C 70%, #3C625D);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(3, 14, 13, 0.7),
+    0 30px 50px -18px rgba(3, 14, 13, 0.6), 0 80px 90px -40px rgba(3, 14, 13, 0.8);
+  text-align: left;
+}
+
+.ld-phone-screen {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(54px * var(--ps, 0.84));
+  background: var(--bg-1);
+}
+
+/* The transform also keeps the app's fixed-position sheet inside the phone */
+.ld-phone-inner {
+  width: 375px;
+  height: 790px;
+  transform: scale(var(--ps, 0.84));
+  transform-origin: 0 0;
+}
+
+.ld .frame {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: normal;
+}
+
+.ld .frame p {
+  margin: revert;
+}
+
+.ld .sheet {
+  max-width: none;
+  max-height: 88%;
+}
+
+.ld .layout-desktop .col-side {
+  max-height: none;
+}
