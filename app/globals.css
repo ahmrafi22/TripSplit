@@ -247,33 +247,52 @@ summary {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  align-self: start;
-  position: sticky;
-  top: 0;
-  max-height: calc(100dvh - 80px);
+  gap: 28px;
   overflow-y: auto;
-  padding-bottom: 20px;
+  padding: 8px 0 28px;
 }
 
-.desktop-content .col-side::-webkit-scrollbar {
-  display: none;
-}
-
+.desktop-content .col-main,
 .desktop-content .col-side {
-  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+/* Fades out at the bottom, which shows that there is more to scroll to */
+.desktop-content {
+  position: relative;
+}
+
+.desktop-content::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 32px;
+  background: linear-gradient(rgba(15, 51, 48, 0), var(--bg-1));
+  pointer-events: none;
 }
 
 .desktop-content .pass-wrap {
-  padding: 6px 0 4px;
+  padding: 8px 0 4px;
 }
 
 .desktop-content .timeline-wrap {
   padding: 0 0 12px;
 }
 
+.desktop-content .timeline-line {
+  left: 20px;
+}
+
 .desktop-content .section-head {
-  padding: 20px 0 10px;
+  padding: 24px 0 12px;
+}
+
+.desktop-content .section-head--sticky {
+  top: 0;
+}
+
+.desktop-content .col-side .section-head {
+  padding: 0 0 12px;
 }
 
 .desktop-content .settle-table-wrap,
@@ -282,19 +301,15 @@ summary {
 }
 
 .desktop-content .settle-plan {
-  padding: 4px 0 0;
-}
-
-.desktop-content .settle-card::before,
-.desktop-content .settle-card::after {
-  display: none;
+  padding: 0;
 }
 
 /* ── Profile card in desktop sidebar ── */
 .profile-section-card {
-  background: linear-gradient(165deg, #123A36, #0D2E2B);
-  border-radius: 26px;
   padding: 18px;
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
+  background: var(--surface);
 }
 
 .profile-card-row {
@@ -304,20 +319,17 @@ summary {
 }
 
 .profile-card-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--coral), #FF8F6E);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 16px;
-  color: #fff;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   overflow: hidden;
-  box-shadow: 0 4px 14px -4px rgba(255, 107, 74, 0.5);
+  border-radius: 50%;
+  background: var(--coral);
+  color: #fff;
+  font: 700 16px var(--display);
 }
 
 .profile-card-img {
@@ -332,80 +344,24 @@ summary {
 }
 
 .profile-card-name {
-  font-family: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 15px;
-  color: #EAF3F1;
+  color: var(--on-dark);
+  font: 700 15px var(--display);
 }
 
 .profile-card-email {
-  font-size: 12px;
-  color: #7FA098;
   margin-top: 2px;
-  white-space: nowrap;
   overflow: hidden;
+  color: var(--on-dark-3);
+  font-size: 12.5px;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.profile-card-edit-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  margin-top: 14px;
-  padding: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.06);
-  color: #B8D4CC;
-  border-radius: 12px;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-
-.profile-card-edit-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #EAF3F1;
-}
-
-.profile-card-edit-btn:active {
-  transform: scale(0.98);
-}
-
-.profile-card-edit-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.profile-card-logout-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  margin-top: 8px;
-  padding: 10px;
-  border: 1px solid rgba(255, 107, 107, 0.2);
-  background: rgba(255, 107, 107, 0.06);
-  color: #FF6B6B;
-  border-radius: 12px;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.profile-card-logout-btn:hover {
-  background: rgba(255, 107, 107, 0.12);
-}
-
-.profile-card-logout-btn:active {
-  transform: scale(0.98);
+.profile-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 /* ── Tablet layout ── */
@@ -437,21 +393,20 @@ summary {
   overflow: hidden;
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (min-width: 768px) {
   .trips-frame {
-    max-width: 640px;
+    max-width: 100%;
+  }
+
+  .trips-frame .app {
+    max-width: 720px;
+    margin: 0 auto;
   }
 }
 
 @media (min-width: 1024px) {
-  .trips-frame {
-    max-width: 800px;
-    margin: 28px auto;
-    border-radius: 32px;
-    box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.6),
-      0 0 0 8px #08201E, 0 0 0 9px rgba(255, 255, 255, 0.06);
-    height: calc(100vh - 56px);
-    height: calc(100dvh - 56px);
+  .trips-frame .app {
+    max-width: 960px;
   }
 }
 
