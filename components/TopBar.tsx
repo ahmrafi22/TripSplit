@@ -1,9 +1,9 @@
 'use client';
 
 import { useMemo } from 'react';
-import { PiSquareSplitHorizontalFill } from 'react-icons/pi';
 import { FiArrowLeft } from 'react-icons/fi';
 import { initials } from '@/lib/helpers';
+import Logo from './Logo';
 
 interface TopBarProps {
   lastUpdate?: number;
@@ -29,9 +29,7 @@ export default function TopBar({ lastUpdate, avatarUrl, userName, onBack }: TopB
             <FiArrowLeft size={18} />
           </button>
         )}
-        <div className="brand-mark">
-          <PiSquareSplitHorizontalFill size={17} color="#fff" />
-        </div>
+        <Logo className="brand-mark" />
         <div className="brand-name">TripSplit</div>
       </div>
       <div className="topbar-right">

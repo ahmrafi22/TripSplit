@@ -8,6 +8,7 @@ import { PiSquareSplitHorizontalFill } from 'react-icons/pi';
 import { FiPlus, FiLogIn, FiLogOut, FiCopy, FiCheck, FiLoader, FiTrash2, FiArrowRight } from 'react-icons/fi';
 import { initials } from '@/lib/helpers';
 import { logout } from '@/lib/account';
+import Logo from '@/components/Logo';
 import RandomLetterSwap from '@/components/RandomLetterSwap';
 
 export default function TripsPage() {
@@ -155,9 +156,7 @@ export default function TripsPage() {
       <div className="app">
         <div className="topbar">
           <div className="brand">
-            <div className="brand-mark">
-              <PiSquareSplitHorizontalFill size={17} color="#fff" />
-            </div>
+            <Logo className="brand-mark" />
             <div className="brand-name">TripSplit</div>
           </div>
           <div className="topbar-right">
