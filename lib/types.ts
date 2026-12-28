@@ -20,6 +20,9 @@ export interface Expense {
   payers: Payer[];
   split: string[];
   created_by?: string;
+  /** Set while a change made on this device has not reached the server */
+  sync?: 'waiting' | 'refused';
+  syncError?: string;
 }
 
 export interface Trip {
