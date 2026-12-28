@@ -1,40 +1,56 @@
 'use client';
 
-import { PiSquareSplitHorizontalFill } from 'react-icons/pi';
-import { FiArrowRight } from 'react-icons/fi';
+import Link from 'next/link';
+import { MotionConfig } from 'framer-motion';
+import Logo from './Logo';
+import Bento from './landing/Bento';
+import Hero from './landing/Hero';
+import SettleStory from './landing/SettleStory';
+import TryIt from './landing/TryIt';
+import './landing/landing.css';
 
-export default function LandingPage({ onGetStarted }: { onGetStarted: () => void }) {
+function Brand() {
   return (
-    <div className="lp-root">
-      <div
-        className="absolute inset-0 z-0"
-        style={{
-          background: "radial-gradient(125% 125% at 50% 10%, #f4efe5 22%, #0B2725 70%)",
-        }}
-      />
+    <span className="ld-brand">
+      <Logo className="ld-brand-mark" />
+      TripSplit
+    </span>
+  );
+}
 
-      <div className="lp-body">
-        <div className="lp-brand-mark">
-          <PiSquareSplitHorizontalFill size={28} color="#fff" />
-        </div>
+export default function LandingPage() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="ld">
+        <header className="ld-nav">
+          <a href="#top" aria-label="TripSplit, back to top"><Brand /></a>
+          <nav aria-label="Main">
+            <a href="#settle">Settling up</a>
+            <a href="#try">Try it</a>
+            <a href="#features">Features</a>
+          </nav>
+          <div className="ld-nav-end">
+            <Link href="/join">Log in</Link>
+            <Link href="/join?mode=signup" className="ld-btn ld-btn-small">Start a trip</Link>
+          </div>
+        </header>
 
-        <h1 className="lp-headline">
-          Split expenses,<br />
-          <span className="lp-highlight">not friendships.</span>
-        </h1>
+        <main id="top">
+          <Hero />
+          <SettleStory />
+          <TryIt />
+          <Bento />
+        </main>
 
-        <p className="lp-description">
-          Track group trip spending, settle debts instantly, and keep every
-          memory&mdash;not the math. All in one place, free for everyone.
-        </p>
-
-        <button className="lp-cta" onClick={onGetStarted}>
-          <span>Start Splitting</span>
-          <FiArrowRight size={20} />
-        </button>
-
-        <p className="lp-footnote"> Join now &middot; Free to use</p>
+        <footer className="ld-foot">
+          <Brand />
+          <p>Free to use, in any browser.</p>
+          <nav aria-label="Account">
+            <Link href="/join">Log in</Link>
+            <Link href="/join?mode=signup">Sign up</Link>
+          </nav>
+        </footer>
       </div>
-    </div>
+    </MotionConfig>
   );
 }

@@ -17,9 +17,5 @@ export default function Home() {
     });
   }, [router]);
 
-  return (
-    <div className="lp-page">
-      <LandingPage onGetStarted={() => router.push('/join')} />
-    </div>
-  );
+  return <LandingPage />;
 }
