@@ -7,9 +7,19 @@
   --paper: #FBF8F2;
   --paper-soft: #F2EDE1;
   --ink: #12302D;
-  --ink-soft: #5E6E6A;
-  --ink-faint: #93A29D;
+  --ink-soft: #4E605B;
+  --ink-faint: #61726D;
+  /* Text on the dark background. The faintest one is still readable at 11px. */
+  --on-dark: #EAF3F1;
+  --on-dark-2: #B4CCC6;
+  --on-dark-3: #8FB0A8;
+  /* Panels on the dark background */
+  --surface: rgba(255, 255, 255, 0.05);
+  --surface-2: rgba(255, 255, 255, 0.1);
+  --hairline: rgba(255, 255, 255, 0.08);
   --coral: #FF6B4A;
+  /* Coral for buttons: dark enough for white text */
+  --coral-fill: linear-gradient(180deg, #EA5735 0%, #D94827 100%);
   --coral-soft: #FFE3D9;
   --teal-bright: #22B8A6;
   --teal-bright-soft: #DBF5F1;
@@ -20,8 +30,7 @@
   --line-paper: rgba(18, 48, 45, 0.16);
   --shadow-card: 0 1px 2px rgba(11, 39, 37, 0.06),
     0 12px 28px -12px rgba(11, 39, 37, 0.35);
-  --shadow-fab: 0 8px 20px -4px rgba(255, 107, 74, 0.55),
-    0 2px 6px rgba(11, 39, 37, 0.3);
+  --shadow-fab: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px -6px rgba(4, 18, 17, 0.6);
   --food-c: #FF8A5B;
   --food-bg: #FFEDE3;
   --transport-c: #4C9AFF;
@@ -32,6 +41,11 @@
   --shopping-bg: #FFE7F0;
   --fun-c: #1FA99A;
   --fun-bg: #DEFAF4;
+  --display: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
+  --mono: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Space between the content and the edge of the screen */
+  --gutter: 16px;
 }
 
 /* ================= RESET & BASE ================= */
@@ -66,6 +80,108 @@ body {
 
 * {
   scrollbar-width: none;
+}
+
+/* The app scrolls inside its frame; pulling the page itself around looks broken */
+body:has(> .frame),
+body:has(> .trips-frame) {
+  overscroll-behavior: none;
+}
+
+button,
+a,
+summary {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  /* A frozen spinner looks like a crash */
+  .spin {
+    animation-duration: 1.6s !important;
+  }
+}
+
+/* ================= BUTTONS ================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 14px;
+  background: var(--coral-fill);
+  box-shadow: var(--shadow-fab);
+  color: #fff;
+  font: 700 15px/1.2 var(--font-inter), 'Inter', sans-serif;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease), filter 0.15s, background-color 0.15s, opacity 0.15s;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn--quiet {
+  border: 1px solid var(--hairline);
+  background: var(--surface-2);
+  box-shadow: none;
+  color: var(--on-dark);
+  font-weight: 600;
+}
+
+.btn--danger {
+  border: 1px solid rgba(255, 138, 128, 0.28);
+  background: rgba(255, 107, 107, 0.08);
+  box-shadow: none;
+  color: #FF9A8F;
+  font-weight: 600;
+}
+
+.btn--small {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+}
+
+.btn--wide {
+  width: 100%;
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn--quiet:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); }
+  .btn--danger:hover:not(:disabled) { background: rgba(255, 107, 107, 0.15); }
 }
 
 /* ================= FRAME ================= */
