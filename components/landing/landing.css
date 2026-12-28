@@ -662,3 +662,90 @@ html:has(.ld) {
   font-size: 15px;
   text-align: center;
 }
+
+/* Trip code */
+.ld-tile-code {
+  grid-column: span 5;
+  justify-content: space-between;
+  gap: 32px;
+  background: radial-gradient(120% 90% at 50% 0%, #1D5A53 0%, #0F3330 60%, var(--deep) 100%);
+  color: var(--on-deep);
+}
+
+.ld-tile-code .ld-tile-text p,
+.ld-tile-pass .ld-tile-text p {
+  color: var(--on-deep-2);
+}
+
+.ld .ld-flaps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 100%;
+  margin: auto 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 24px;
+  background: #061716;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+}
+
+.ld-flap {
+  position: relative;
+  display: block;
+  aspect-ratio: 0.66;
+  container-type: size;
+  perspective: 400px;
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--paper);
+}
+
+.ld-flap-half {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #2A5C56 0%, #1B443F 49%, #153833 51%, #1D4742 100%);
+  backface-visibility: hidden;
+}
+
+.ld-flap-half i {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 74cqh;
+  font-style: normal;
+  line-height: 1;
+}
+
+.ld-flap-top {
+  clip-path: inset(0 0 50.6% 0);
+}
+
+.ld-flap-bottom {
+  clip-path: inset(50.6% 0 0 0);
+}
+
+.ld-flap-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.ld-flap-turn .ld-flap-top {
+  animation: ld-flap-down 42ms ease-in both;
+}
+
+.ld-flap-turn .ld-flap-bottom {
+  animation: ld-flap-up 42ms 42ms ease-out both;
+}
+
+@keyframes ld-flap-down {
+  to { transform: rotateX(-90deg); }
+}
+
+@keyframes ld-flap-up {
+  from { transform: rotateX(90deg); }
+}
