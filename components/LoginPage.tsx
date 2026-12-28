@@ -19,11 +19,13 @@ export default function LoginPage({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setNotice('');
 
     if (mode === 'signup' && !name.trim()) {
       setError('Please enter your name.');
@@ -66,6 +68,15 @@ export default function LoginPage({
         return;
       }
 
+      // Email confirmation is on: there is no session yet, so /trips would bounce back here
+      if (data.needsConfirmation) {
+        setMode('login');
+        setPassword('');
+        setNotice('Check your email to confirm your account, then log in.');
+        setLoading(false);
+        return;
+      }
+
       await supabase.auth.getSession();
       onAuthed();
     } catch {
@@ -78,7 +89,7 @@ export default function LoginPage({
     <div className="lp-login-page">
       <div className="lp-login-bg" />
 
-      <button className="lp-login-back" onClick={onBack}>
+      <button className="lp-login-back" onClick={onBack} aria-label="Back">
         <FiArrowLeft size={20} />
       </button>
 
@@ -93,13 +104,13 @@ export default function LoginPage({
         <div className="lp-login-tabs">
           <button
             className={`lp-login-tab ${mode === 'login' ? 'active' : ''}`}
-            onClick={() => { setMode('login'); setError(''); }}
+            onClick={() => { setMode('login'); setError(''); setNotice(''); }}
           >
             Log In
           </button>
           <button
             className={`lp-login-tab ${mode === 'signup' ? 'active' : ''}`}
-            onClick={() => { setMode('signup'); setError(''); }}
+            onClick={() => { setMode('signup'); setError(''); setNotice(''); }}
           >
             Sign Up
           </button>
@@ -125,6 +136,8 @@ export default function LoginPage({
             <input
               id="email"
               type="text"
+              inputMode="email"
+              autoCapitalize="none"
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -144,7 +157,8 @@ export default function LoginPage({
             />
           </div>
 
-          {error && <p className="lp-login-error">{error}</p>}
+          {error && <p className="lp-login-error" role="alert">{error}</p>}
+          {notice && <p className="lp-login-notice" role="status">{notice}</p>}
 
           <button type="submit" className="lp-submit-btn" disabled={loading}>
             {loading
@@ -159,7 +173,7 @@ export default function LoginPage({
           {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
           <button
             className="lp-login-switch-link"
-            onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}
+            onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); setNotice(''); }}
           >
             {mode === 'login' ? 'Sign Up' : 'Log In'}
           </button>

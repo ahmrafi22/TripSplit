@@ -1,8 +1,16 @@
 import { createClient } from '@/backend/lib/supabase/server';
+import { readBody } from '@/backend/lib/http';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
-  const { name, email, password } = await request.json();
+  const { name, email, password } = await readBody(request);
+
+  if (
+    typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string' ||
+    !name.trim() || !email || !password
+  ) {
+    return NextResponse.json({ error: 'Name, email and password are required' }, { status: 400 });
+  }
 
   const supabase = await createClient();
 
@@ -10,7 +18,7 @@ export async function POST(request: Request) {
     email,
     password,
     options: {
-      data: { name },
+      data: { name: name.trim() },
     },
   });
 
@@ -18,5 +26,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
-  return NextResponse.json({ user: data.user });
+  // No session means the project requires the email to be confirmed first
+  return NextResponse.json({ user: data.user, needsConfirmation: !data.session });
 }

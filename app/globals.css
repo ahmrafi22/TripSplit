@@ -2341,6 +2341,13 @@ input:focus {
   margin: 0;
 }
 
+.lp-login-notice {
+  color: #14776B;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0;
+}
+
 .lp-submit-btn {
   width: 100%;
   background: linear-gradient(150deg, var(--coral), #FF8759);
