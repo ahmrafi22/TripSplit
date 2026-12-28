@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/backend/lib/supabase/client';
 import { TripRow } from '@/lib/types';
 import { PiSquareSplitHorizontalFill } from 'react-icons/pi';
-import { FiPlus, FiLogIn, FiCopy, FiCheck, FiLoader, FiTrash2, FiArrowRight } from 'react-icons/fi';
+import { FiPlus, FiLogIn, FiLogOut, FiCopy, FiCheck, FiLoader, FiTrash2, FiArrowRight } from 'react-icons/fi';
 import { initials } from '@/lib/helpers';
+import { logout } from '@/lib/account';
 import RandomLetterSwap from '@/components/RandomLetterSwap';
 
 export default function TripsPage() {
@@ -25,6 +26,19 @@ export default function TripsPage() {
   const [copied, setCopied] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
 
+  const fetchTrips = useCallback(async () => {
+    try {
+      const res = await fetch('/api/trips');
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      setTrips(data.trips || []);
+    } catch {
+      setError('Could not load your trips. Please refresh to try again.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     const supabase = createClient();
     supabase.auth.getUser().then(({ data }) => {
@@ -40,21 +54,7 @@ export default function TripsPage() {
       });
       fetchTrips();
     });
-  }, [router]);
-
-  async function fetchTrips() {
-    try {
-      const res = await fetch('/api/trips');
-      if (res.ok) {
-        const data = await res.json();
-        setTrips(data.trips || []);
-      }
-    } catch {
-      // ignore
-    } finally {
-      setLoading(false);
-    }
-  }
+  }, [router, fetchTrips]);
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -76,6 +76,7 @@ export default function TripsPage() {
       setCreatedCode(data.trip.code);
       setTrips((prev) => [data.trip, ...prev]);
       setNewName('');
+      setShowCreate(false);
       setCreating(false);
     } catch {
       setError('Network error');
@@ -97,34 +98,43 @@ export default function TripsPage() {
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Failed to join trip');
-        setJoining(false);
         return;
       }
       setJoinCode('');
       setShowJoin(false);
-      fetchTrips();
+      await fetchTrips();
     } catch {
       setError('Network error');
+    } finally {
       setJoining(false);
     }
   }
 
-  function copyCode(code: string) {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  async function copyCode(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError('Could not copy. Select the code and copy it manually.');
+    }
+  }
+
+  async function handleLogout() {
+    await logout();
+    router.push('/join');
   }
 
   async function handleDelete(tripId: string, tripName: string) {
     if (!confirm(`Delete "${tripName}" and all its expenses? This cannot be undone.`)) return;
     setDeleting(tripId);
+    setError('');
     try {
       const res = await fetch(`/api/trips/${tripId}`, { method: 'DELETE' });
-      if (res.ok) {
-        setTrips((prev) => prev.filter((t) => t.id !== tripId));
-      }
+      if (!res.ok) throw new Error();
+      setTrips((prev) => prev.filter((t) => t.id !== tripId));
     } catch {
-      // ignore
+      setError(`Could not delete "${tripName}". Please try again.`);
     } finally {
       setDeleting(null);
     }
@@ -156,6 +166,9 @@ export default function TripsPage() {
             ) : user?.name ? (
               <div className="topbar-avatar">{initials(user.name)}</div>
             ) : null}
+            <button className="icon-btn" onClick={handleLogout} aria-label="Log out" title="Log out">
+              <FiLogOut size={16} />
+            </button>
           </div>
         </div>
 
@@ -165,7 +178,7 @@ export default function TripsPage() {
             <p className="trips-sub">{trips.length} trip{trips.length !== 1 ? 's' : ''}</p>
           </div>
 
-          {error && <p className="trips-error">{error}</p>}
+          {error && <p className="trips-error" role="alert">{error}</p>}
 
           {createdCode && (
             <div className="code-reveal">
@@ -251,6 +264,7 @@ export default function TripsPage() {
                       onClick={(e) => { e.stopPropagation(); handleDelete(trip.id, trip.name); }}
                       disabled={deleting === trip.id}
                       title="Delete trip"
+                      aria-label={`Delete ${trip.name}`}
                     >
                       {deleting === trip.id ? (
                         <FiLoader size={14} className="spin" />
