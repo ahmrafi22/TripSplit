@@ -1185,6 +1185,51 @@ html:has(.ld) {
   font-size: 14px;
 }
 
+/* ---------- Questions ---------- */
+.ld-faq {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 40px;
+  padding: 140px max(20px, calc(50vw - 600px)) 160px;
+  background: var(--mist-soft);
+}
+
+.ld-faq details {
+  border-bottom: 1px solid rgba(18, 48, 45, 0.16);
+}
+
+.ld-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  list-style: none;
+  cursor: pointer;
+}
+
+.ld-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.ld-faq summary svg {
+  flex-shrink: 0;
+  transition: transform 0.35s var(--ease);
+}
+
+.ld-faq details[open] summary svg {
+  transform: rotate(45deg);
+}
+
+.ld-faq details p {
+  max-width: 38em;
+  padding: 0 40px 28px 0;
+  color: var(--ink-2);
+}
+
 .ld-foot {
   position: relative;
   display: flex;

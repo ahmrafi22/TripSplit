@@ -2,12 +2,37 @@
 
 import Link from 'next/link';
 import { MotionConfig } from 'framer-motion';
+import { FiPlus } from 'react-icons/fi';
 import Logo from './Logo';
+import { demoMembers } from './landing/demoTrip';
 import Bento from './landing/Bento';
 import Hero from './landing/Hero';
 import SettleStory from './landing/SettleStory';
 import TryIt from './landing/TryIt';
 import './landing/landing.css';
+
+const QUESTIONS = [
+  {
+    q: 'Does TripSplit move any money?',
+    a: 'No. It tells you who should pay whom, and how much. You settle up however you normally do, whether that is cash, a bank transfer or a mobile wallet.',
+  },
+  {
+    q: 'How does it decide who pays whom?',
+    a: `It compares what each person paid with their share of everything they joined in on. Then it matches the people who owe with the people who are owed, biggest amounts first. A group of ${demoMembers.length} never needs more than ${demoMembers.length - 1} payments.`,
+  },
+  {
+    q: 'Does everyone need an account?',
+    a: 'Yes, a free one, so each person’s expenses stay theirs. Signing up takes a name, an email and a password.',
+  },
+  {
+    q: 'What if I enter the wrong amount?',
+    a: 'Open the expense, then edit or delete it, and the balances are worked out again. Only the person who added an expense can change it.',
+  },
+  {
+    q: 'Which currency does it use?',
+    a: 'Amounts are shown in taka (৳).',
+  },
+];
 
 function Brand() {
   return (
@@ -28,6 +53,7 @@ export default function LandingPage() {
             <a href="#settle">Settling up</a>
             <a href="#try">Try it</a>
             <a href="#features">Features</a>
+            <a href="#questions">Questions</a>
           </nav>
           <div className="ld-nav-end">
             <Link href="/join">Log in</Link>
@@ -40,6 +66,18 @@ export default function LandingPage() {
           <SettleStory />
           <TryIt />
           <Bento />
+
+          <section id="questions" className="ld-faq">
+            <h2>Before you pack</h2>
+            <div>
+              {QUESTIONS.map(({ q, a }, i) => (
+                <details key={q} name="questions" open={i === 0}>
+                  <summary>{q}<FiPlus size={20} aria-hidden /></summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
         </main>
 
         <footer className="ld-foot">
