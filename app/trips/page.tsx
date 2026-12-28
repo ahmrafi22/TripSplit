@@ -4,7 +4,9 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { TripRow } from '@/lib/types';
 import { FiPlus, FiLogIn, FiLogOut, FiCopy, FiCheck, FiLoader, FiTrash2, FiArrowRight } from 'react-icons/fi';
-import { initials } from '@/lib/helpers';
+import { ask } from '@/lib/dialog';
+import { avatarColor } from '@/lib/helpers';
+import { useCopy } from '@/lib/useCopy';
 import { logout } from '@/lib/account';
 import { forgetTrip, getState, saveTripList, useOffline } from '@/lib/offline/store';
 import { api, onReconnect } from '@/lib/offline/sync';
@@ -14,6 +16,7 @@ import Logo from '@/components/Logo';
 import InstallCard from '@/components/InstallCard';
 import RandomLetterSwap from '@/components/RandomLetterSwap';
 import SyncBar from '@/components/SyncBar';
+import TopBar from '@/components/TopBar';
 
 export default function TripsPage() {
   const router = useRouter();
@@ -31,7 +34,7 @@ export default function TripsPage() {
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
   const [createdCode, setCreatedCode] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy();
   const [deleting, setDeleting] = useState<string | null>(null);
 
   const fetchTrips = useCallback(async () => {
@@ -117,13 +120,7 @@ export default function TripsPage() {
   }
 
   async function copyCode(code: string) {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setError('Could not copy. Select the code and copy it manually.');
-    }
+    if (!(await copy(code))) setError('Could not copy. Select the code and copy it manually.');
   }
 
   async function handleLogout() {
@@ -131,7 +128,12 @@ export default function TripsPage() {
   }
 
   async function handleDelete(tripId: string, tripName: string) {
-    if (!confirm(`Delete "${tripName}" and all its expenses? This cannot be undone.`)) return;
+    const sure = await ask({
+      title: `Delete “${tripName}”?`,
+      text: 'The trip and all its expenses are removed for everyone. This can’t be undone.',
+      confirm: 'Delete',
+    });
+    if (!sure) return;
     setDeleting(tripId);
     setError('');
     try {
@@ -149,7 +151,7 @@ export default function TripsPage() {
     return (
       <div className="trips-frame">
         <div className="app">
-          <div className="auth-loading"><RandomLetterSwap label="Loading..." fontSize={28} /></div>
+          <div className="auth-loading"><RandomLetterSwap label="Loading..." /></div>
         </div>
       </div>
     );
@@ -157,23 +159,13 @@ export default function TripsPage() {
 
   return (
     <div className="trips-frame">
+      <meta name="theme-color" content="#0F3330" />
       <div className="app">
-        <div className="topbar">
-          <div className="brand">
-            <Logo className="brand-mark" />
-            <div className="brand-name">TripSplit</div>
-          </div>
-          <div className="topbar-right">
-            {user?.avatar_url ? (
-              <img src={user.avatar_url} alt="You" className="topbar-avatar-img" />
-            ) : user?.name ? (
-              <div className="topbar-avatar">{initials(user.name)}</div>
-            ) : null}
-            <button className="icon-btn" onClick={handleLogout} aria-label="Log out" title="Log out">
-              <FiLogOut size={16} />
-            </button>
-          </div>
-        </div>
+        <TopBar avatarUrl={user?.avatar_url} userName={user?.name} color={user ? avatarColor(user.id) : undefined}>
+          <button className="icon-btn" onClick={handleLogout} aria-label="Log out" title="Log out">
+            <FiLogOut size={16} />
+          </button>
+        </TopBar>
 
         <SyncBar />
 
@@ -189,18 +181,18 @@ export default function TripsPage() {
             <div className="code-reveal">
               <div className="code-reveal-label">Trip created! Share this code:</div>
               <div className="code-reveal-value">{createdCode}</div>
-              <button className="code-copy-btn" onClick={() => copyCode(createdCode)}>
+              <button className="btn btn--small" onClick={() => copyCode(createdCode)}>
                 {copied ? <><FiCheck size={16} /> Copied</> : <><FiCopy size={16} /> Copy</>}
               </button>
             </div>
           )}
 
           <div className="trips-actions">
-            <button className="trips-action-btn" onClick={() => { setShowCreate(true); setShowJoin(false); setError(''); }}>
+            <button className="btn" onClick={() => { setShowCreate(true); setShowJoin(false); setError(''); }}>
               <FiPlus size={18} />
               Create Trip
             </button>
-            <button className="trips-action-btn secondary" onClick={() => { setShowJoin(true); setShowCreate(false); setError(''); }}>
+            <button className="btn btn--quiet" onClick={() => { setShowJoin(true); setShowCreate(false); setError(''); }}>
               <FiLogIn size={18} />
               Join Trip
             </button>
@@ -211,11 +203,14 @@ export default function TripsPage() {
               <input
                 type="text"
                 placeholder="Trip name"
+                aria-label="Trip name"
+                enterKeyHint="go"
+                autoComplete="off"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 autoFocus
               />
-              <button type="submit" disabled={creating || !newName.trim()}>
+              <button type="submit" className="btn" disabled={creating || !newName.trim()}>
                 {creating ? <FiLoader size={16} className="spin" /> : 'Create'}
               </button>
             </form>
@@ -226,12 +221,16 @@ export default function TripsPage() {
               <input
                 type="text"
                 placeholder="Enter 4‑letter code"
+                aria-label="Trip code"
+                enterKeyHint="go"
+                autoComplete="off"
+                autoCapitalize="characters"
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                 maxLength={4}
                 autoFocus
               />
-              <button type="submit" disabled={joining || joinCode.length !== 4}>
+              <button type="submit" className="btn" disabled={joining || joinCode.length !== 4}>
                 {joining ? <FiLoader size={16} className="spin" /> : 'Join'}
               </button>
             </form>
@@ -268,7 +267,7 @@ export default function TripsPage() {
                       <div className="trip-card-name">{trip.name}</div>
                       <div className="trip-card-meta">
                         <span className="trip-card-code">{trip.code}</span>
-                        <span className="trip-card-sep">&middot;</span>
+                        <span className="meta-sep" />
                         <span>{trip.member_count} member{trip.member_count !== 1 ? 's' : ''}</span>
                       </div>
                     </div>
