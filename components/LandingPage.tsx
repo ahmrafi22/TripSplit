@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { MotionConfig } from 'framer-motion';
 import { FiPlus } from 'react-icons/fi';
+import { promptInstall, useInstallMode } from '@/lib/install';
 import Logo from './Logo';
 import { demoMembers } from './landing/demoTrip';
 import Bento from './landing/Bento';
@@ -19,6 +20,10 @@ const QUESTIONS = [
   {
     q: 'How does it decide who pays whom?',
     a: `It compares what each person paid with their share of everything they joined in on. Then it matches the people who owe with the people who are owed, biggest amounts first. A group of ${demoMembers.length} never needs more than ${demoMembers.length - 1} payments.`,
+  },
+  {
+    q: 'Does it work without internet?',
+    a: 'Yes, once you have opened your trip online. Add and edit expenses with no signal, and they are sent to everyone when you are back online. You can also add TripSplit to your home screen, so it opens like an app.',
   },
   {
     q: 'Does everyone need an account?',
@@ -44,6 +49,8 @@ function Brand() {
 }
 
 export default function LandingPage() {
+  const canInstall = useInstallMode() === 'prompt';
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="ld">
@@ -91,6 +98,7 @@ export default function LandingPage() {
           <Brand />
           <p>Free to use, in any browser.</p>
           <nav aria-label="Account">
+            {canInstall && <button onClick={promptInstall}>Install the app</button>}
             <Link href="/join">Log in</Link>
             <Link href="/join?mode=signup">Sign up</Link>
           </nav>

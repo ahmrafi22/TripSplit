@@ -1288,11 +1288,21 @@ html:has(.ld) {
   margin-left: auto;
 }
 
-.ld-foot nav a {
+.ld-foot nav a,
+.ld-foot nav button {
   padding: 10px 0;
 }
 
-.ld-foot nav a:hover {
+.ld-foot nav button {
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ld-foot nav a:hover,
+.ld-foot nav button:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
