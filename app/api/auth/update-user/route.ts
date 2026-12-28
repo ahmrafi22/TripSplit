@@ -1,13 +1,18 @@
 import { createClient } from '@/backend/lib/supabase/server';
+import { readBody } from '@/backend/lib/http';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
-  const { avatar_url } = await request.json();
+  const { avatar_url } = await readBody(request);
+
+  if (avatar_url !== null && typeof avatar_url !== 'string') {
+    return NextResponse.json({ error: 'avatar_url is required' }, { status: 400 });
+  }
 
   const supabase = await createClient();
 
   const { data, error } = await supabase.auth.updateUser({
-    data: { avatar_url: avatar_url ?? null },
+    data: { avatar_url },
   });
 
   if (error) {
@@ -15,11 +20,13 @@ export async function POST(request: Request) {
   }
 
   // Sync avatar_url to all trip_members rows for this user
-  if (data.user) {
-    await supabase
-      .from('trip_members')
-      .update({ avatar_url: avatar_url ?? null })
-      .eq('user_id', data.user.id);
+  const { error: syncError } = await supabase
+    .from('trip_members')
+    .update({ avatar_url })
+    .eq('user_id', data.user.id);
+
+  if (syncError) {
+    return NextResponse.json({ error: syncError.message }, { status: 500 });
   }
 
   return NextResponse.json({ user: data.user });
