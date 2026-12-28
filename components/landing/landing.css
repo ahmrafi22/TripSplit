@@ -1,0 +1,133 @@
+/* ================= LANDING PAGE =================
+   Light "sky" sections use --mist; paper is kept for things you could hold
+   (receipts, passes, payment slips) so they lift off the page. */
+
+.ld {
+  --mist: #E4EEEB;
+  --mist-soft: #F1F6F4;
+  --deep: #0B2725;
+  --ink-2: #48605B;
+  --on-deep: #EAF3F1;
+  --on-deep-2: #A3BFB9;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --display: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
+  --slip-shadow: 0 1px 1px rgba(11, 39, 37, 0.1), 0 6px 10px -4px rgba(11, 39, 37, 0.18),
+    0 24px 40px -16px rgba(11, 39, 37, 0.45);
+
+  width: 100%;
+  background: var(--deep);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+/* The app shell hides scrollbars and pads the body; this page is a normal document */
+body:has(.ld) {
+  display: block;
+  padding: 0;
+}
+
+html:has(.ld) {
+  scrollbar-width: thin;
+  scrollbar-color: #5E8A82 transparent;
+  scroll-behavior: smooth;
+}
+
+.ld h1,
+.ld h2,
+.ld h3,
+.ld p,
+.ld ul,
+.ld ol,
+.ld figure {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ld h1,
+.ld h2,
+.ld h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.ld h2 {
+  font-size: clamp(36px, 5.2vw, 68px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.ld a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ld :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+}
+
+.ld-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.ld section[id] {
+  scroll-margin-top: 52px;
+}
+
+/* ---------- Buttons ---------- */
+.ld .ld-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 100px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 22px -10px rgba(11, 39, 37, 0.7);
+  transition: transform 0.25s var(--ease), background 0.2s;
+}
+
+.ld .ld-btn:hover {
+  background: #1C4A45;
+}
+
+.ld .ld-btn:active {
+  transform: scale(0.96);
+}
+
+.ld .ld-btn-quiet {
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(18, 48, 45, 0.14);
+}
+
+.ld .ld-btn-quiet:hover {
+  background: #fff;
+}
+
+.ld .ld-btn-paper {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.ld .ld-btn-paper:hover {
+  background: #fff;
+}
+
+.ld .ld-btn-small {
+  min-height: 36px;
+  padding: 0 16px;
+  font-size: 14px;
+  box-shadow: none;
+}
