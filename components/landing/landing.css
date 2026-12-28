@@ -1125,3 +1125,168 @@ html:has(.ld) {
 .ld-stack-card .ld-receipt-payer {
   font-size: 14px;
 }
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1240px) {
+  .ld-hero { --ws: 0.72; }
+  .ld-hero-phone { --ps: 0.6; right: -10px; }
+  .ld-float { left: -20px; top: 280px; }
+}
+
+@media (max-width: 1023px) {
+  .ld-hero { --ws: 0.56; }
+  .ld-hero-phone { --ps: 0.52; }
+  .ld-float { top: 210px; }
+  .ld-nav nav { gap: 20px; }
+
+  .ld-try {
+    grid-template-columns: 1fr;
+    gap: 52px;
+    padding-bottom: 120px;
+  }
+
+  .ld-try-copy { display: contents; }
+  .ld-try-copy > h2 { margin-bottom: -32px; }
+  .ld-try-copy > p { margin-top: 0; }
+  .ld-phones { order: 1; }
+
+  .ld-live {
+    order: 2;
+    min-height: 230px;
+    margin-top: 0;
+  }
+
+  .ld-phones {
+    width: min(100%, 620px);
+    margin: 0 auto;
+  }
+
+  .ld-tile-split,
+  .ld-tile-code,
+  .ld-tile-payers,
+  .ld-tile-owner,
+  .ld-tile-pass,
+  .ld-tile-cats,
+  .ld-tile-time {
+    grid-column: span 12;
+    grid-row: auto;
+  }
+
+  .ld-tile-payers,
+  .ld-tile-owner { grid-column: span 6; }
+
+  .ld-tile-code .ld-flaps { max-width: 440px; margin-inline: auto; }
+  .ld-tile-time { min-height: 460px; }
+  .ld-faq { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 767px) {
+  .ld-nav { grid-template-columns: 1fr auto; }
+  .ld-nav nav { display: none; }
+  .ld-nav-end { gap: 16px; }
+
+  /* Just the phone: the desktop window would be too small to read */
+  .ld-stage {
+    width: 100%;
+    height: 720px;
+    margin-top: 96px;
+  }
+
+  .ld-window-rise { display: none; }
+
+  .ld-hero-phone {
+    --ps: 0.72;
+    inset: 0 auto auto 50%;
+    margin-left: -145px;
+  }
+
+  .ld-float {
+    left: 10px;
+    top: 480px;
+    scale: 0.86;
+    transform-origin: 0 50%;
+  }
+
+  .ld-story { height: 340vh; }
+
+  .ld-story-pin {
+    --u: 1vw;
+    --w: 92vw;
+  }
+
+  .ld-story-receipt .ld-receipt {
+    width: 150px;
+    padding: 11px 12px 17px;
+  }
+
+  .ld-story-receipt .ld-receipt-amount { font-size: 17px; }
+  .ld-story-receipt .ld-receipt-title { margin-top: 8px; font-size: 13px; }
+
+  .ld-story-titles .ld-story-title { font-size: min(15vw, 12vh); }
+
+  .ld-people { top: 43%; }
+  .ld-person .avatar { width: 48px !important; height: 48px !important; }
+  .ld-person b { font-size: 16px; }
+  .ld-person span { font-size: 12.5px; }
+  .ld-person strong { padding: 5px 8px; font-size: 12px; }
+
+  .ld-payments {
+    top: 62%;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    width: min(88vw, 400px);
+  }
+
+  .ld-payments .ld-pay { padding-block: 10px; }
+
+  .ld-try { padding-block: 80px 100px; }
+  .ld-phones { height: auto; }
+  .ld-phones figure { position: relative; }
+  .ld-phone-back,
+  .ld-phones figcaption { display: none; }
+  .ld-phone-front { width: fit-content; margin: 0 auto !important; }
+
+  .ld-features { padding: 96px 14px 20px; border-radius: 32px 32px 0 0; }
+  .ld-features > h2 { margin-bottom: 40px; }
+  .ld-bento { gap: 14px; }
+  .ld-tile { padding: 26px 22px; border-radius: 28px; }
+  .ld-tile-payers,
+  .ld-tile-owner { grid-column: span 12; }
+  .ld-payers { flex-direction: column; }
+  .ld-tile-split { min-height: 470px; }
+  .ld-tile-pass { min-height: 480px; padding-inline: 14px; }
+  .ld-tile-pass .ld-tile-text { padding-inline: 8px; }
+  .ld-pass-stage { padding-top: 24px; }
+  .ld-tile-cats { min-height: 440px; }
+  .ld-tile-time { flex-direction: column; }
+  .ld-days { display: none; }
+  .ld-stack { flex: 0 0 370px; }
+
+  .ld-faq { padding-block: 96px 110px; }
+  .ld-faq summary { font-size: 18px; }
+  .ld-end { padding: 110px 20px 330px; }
+  .ld-end-sky { height: 260px; }
+}
+
+/* Short laptop screens: keep the receipts clear of the heading */
+@media (min-width: 768px) and (max-height: 760px) {
+  .ld-story-pin { --v: 0.86vh; }
+  .ld-story-titles { top: 66px; }
+  .ld-story-titles .ld-story-title { margin-bottom: 8px; font-size: min(11vw, 12vh); }
+  .ld-story-receipt { top: 58%; }
+  .ld-people { top: 47%; }
+  .ld-payments { top: 74%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.ld) { scroll-behavior: auto; }
+
+  .ld *,
+  .ld *::before,
+  .ld *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
