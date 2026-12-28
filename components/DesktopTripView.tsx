@@ -3,7 +3,7 @@
 import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Member, Expense } from '@/lib/types';
-import { createClient } from '@/backend/lib/supabase/client';
+import { logout, uploadAvatar } from '@/lib/account';
 import BoardingPass from './BoardingPass';
 import ExpenseCard from './ExpenseCard';
 import EmptyState from './EmptyState';
@@ -63,34 +63,20 @@ export default function DesktopTripView({
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = ''; // lets the same file be picked again after a failure
     if (!file || !user) return;
     setUploading(true);
-    const supabase = createClient();
-    const ext = file.name.split('.').pop() ?? 'png';
-    const path = `${user.id}/${Date.now()}.${ext}`;
-    const { error: uploadError } = await supabase.storage
-      .from('avatars')
-      .upload(path, file, { upsert: true });
-    if (uploadError) {
-      alert('Upload failed: ' + uploadError.message);
+    try {
+      onAvatarChange?.(await uploadAvatar(user.id, file));
+    } catch (err) {
+      alert('Upload failed: ' + (err instanceof Error ? err.message : 'please try again.'));
+    } finally {
       setUploading(false);
-      return;
     }
-    const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path);
-    const publicUrl = urlData.publicUrl;
-    await fetch('/api/auth/update-user', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ avatar_url: publicUrl }),
-    });
-    onAvatarChange?.(publicUrl);
-    setUploading(false);
   };
 
   const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    await fetch('/api/auth/logout', { method: 'POST' });
+    await logout();
     router.push('/join');
   };
 
@@ -109,7 +95,7 @@ export default function DesktopTripView({
                 {expenses.length} recorded
               </div>
             </div>
-            <button className="fab-inline" onClick={onAddExpense}>
+            <button className="fab-inline" onClick={onAddExpense} aria-label="Add expense">
               <FiPlus size={22} strokeWidth={2.5} color="#fff" />
             </button>
           </div>
