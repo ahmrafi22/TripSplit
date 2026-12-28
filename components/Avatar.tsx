@@ -1,7 +1,8 @@
-'use client';
-
 import { Member } from '@/lib/types';
 import { initials } from '@/lib/helpers';
+
+// White letters disappear on the yellow one
+const textColor = (background: string) => (background.toUpperCase() === '#E8B84B' ? '#3A2A05' : '#fff');
 
 interface AvatarProps {
   member: Member;
@@ -15,6 +16,9 @@ export default function Avatar({ member, size = 28, className = '' }: AvatarProp
       <img
         src={member.avatar_url}
         alt={member.name}
+        width={size}
+        height={size}
+        decoding="async"
         className={`avatar avatar-img ${className}`}
         style={{ width: size, height: size }}
       />
@@ -27,34 +31,38 @@ export default function Avatar({ member, size = 28, className = '' }: AvatarProp
       style={{
         width: size,
         height: size,
-        fontSize: size * 0.32,
+        fontSize: size * 0.36,
         background: member.color,
+        color: textColor(member.color),
       }}
+      aria-hidden="true"
     >
       {initials(member.name)}
     </div>
   );
 }
 
-interface MiniAvatarProps {
-  member: Member;
-  className?: string;
-}
-
-export function MiniAvatar({ member, className = '' }: MiniAvatarProps) {
+export function MiniAvatar({ member }: { member: Member }) {
   if (member.avatar_url) {
     return (
       <img
         src={member.avatar_url}
-        alt={member.name}
-        className={`mini-avatar mini-avatar-img ${className}`}
+        alt=""
+        width={20}
+        height={20}
+        decoding="async"
+        className="mini-avatar mini-avatar-img"
       />
     );
   }
 
   return (
-    <div className={`mini-avatar ${className}`} style={{ background: member.color }}>
+    <span
+      className="mini-avatar"
+      style={{ background: member.color, color: textColor(member.color) }}
+      aria-hidden="true"
+    >
       {initials(member.name)}
-    </div>
+    </span>
   );
 }

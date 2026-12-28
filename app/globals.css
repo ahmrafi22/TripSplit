@@ -482,14 +482,14 @@ summary {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
+  font-family: var(--display);
   font-weight: 700;
   color: #fff;
 }
 
 .avatar-img {
   object-fit: cover;
-  border: 2px solid var(--paper);
+  background: var(--paper-soft);
 }
 
 /* ================= TOP BAR ================= */
@@ -1105,17 +1105,16 @@ summary {
 
 /* ================= MINI AVATARS ================= */
 .mini-avatar {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: #fff;
   font-size: 8px;
   font-weight: 700;
-  color: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  border: 2px solid var(--paper);
 }
 
 .mini-avatar-img {
@@ -1125,10 +1124,12 @@ summary {
 .mini-avatars {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .mini-avatars .mini-avatar + .mini-avatar {
-  margin-left: -7px;
+  margin-left: -4px;
+  box-shadow: 0 0 0 2px var(--paper);
 }
 
 /* ================= FAB ================= */
