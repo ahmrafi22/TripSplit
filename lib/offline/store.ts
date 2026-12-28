@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import type { TripRow } from '../types';
+import { reuseUnchanged } from './changes';
 import { clear, read, readAll, readKeys, remove, update, write } from './db';
 import type { PendingChange, SavedTrip } from './types';
 
@@ -71,6 +72,14 @@ export function useOffline<T>(select: (state: State) => T): T {
 
 const tripKey = (id: string) => `trip:${id}`;
 
+function sharing(before: SavedTrip | null | undefined, after: SavedTrip): SavedTrip {
+  return {
+    ...after,
+    members: reuseUnchanged(before?.members, after.members),
+    expenses: reuseUnchanged(before?.expenses, after.expenses),
+  };
+}
+
 let channel: BroadcastChannel | null = null;
 
 /** Tells the app's other tabs that the saved data changed. */
@@ -122,7 +131,11 @@ export async function reload() {
     saved: {
       ...state.saved,
       ...Object.fromEntries(
-        ids.flatMap((id, i) => (state.saved[id] === before[id] ? [[id, saved[i] ?? null]] : []))
+        ids.flatMap((id, i) => {
+          if (state.saved[id] !== before[id]) return [];
+          const fromDisk = saved[i];
+          return [[id, fromDisk ? sharing(before[id], fromDisk) : null]];
+        })
       ),
     },
   });
@@ -152,7 +165,8 @@ export async function setAccount(user: Account) {
   if (previous?.id !== user.id) await reload();
 }
 
-export async function saveTrip(id: string, saved: SavedTrip) {
+export async function saveTrip(id: string, latest: SavedTrip) {
+  const saved = sharing(state.saved[id], latest);
   setState({ saved: { ...state.saved, [id]: saved } });
   await optional(write('data', tripKey(id), saved));
 

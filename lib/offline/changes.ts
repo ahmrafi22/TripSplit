@@ -49,6 +49,21 @@ export function applyChanges(expenses: Expense[], accepted: PendingChange[]): Ex
   ];
 }
 
+/**
+ * Takes over the objects that did not change, so a refresh only redraws what is new.
+ * Returns the old list itself when nothing changed at all.
+ */
+export function reuseUnchanged<T extends { id: string }>(before: T[] | undefined, after: T[]): T[] {
+  if (!before) return after;
+  const known = new Map(before.map((item) => [item.id, item]));
+  const result = after.map((item) => {
+    const old = known.get(item.id);
+    return old && JSON.stringify(old) === JSON.stringify(item) ? old : item;
+  });
+  const same = result.length === before.length && result.every((item, i) => item === before[i]);
+  return same ? before : result;
+}
+
 const DOUBLE_WINDOW = 12 * 3600_000;
 
 /**
