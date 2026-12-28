@@ -51,16 +51,18 @@ interface AddExpenseSheetProps {
   userId?: string;
 }
 
-function formFromExpense(e: Expense): ExpenseForm {
+function formFromExpense(e: Expense, members: Member[]): ExpenseForm {
+  // Someone who left the trip can't be shown here, so they must not be kept unseen either
+  const isMember = (id: string) => members.some((m) => m.id === id);
   const payerAmounts: Record<string, string> = {};
   e.payers.forEach((p) => { payerAmounts[p.id] = String(p.amount); });
   return {
     title: e.title,
     amount: String(e.amount),
     category: e.category,
-    payerIds: e.payers.map((p) => p.id),
+    payerIds: e.payers.map((p) => p.id).filter(isMember),
     payerAmounts,
-    splitIds: e.split,
+    splitIds: e.split.filter(isMember),
   };
 }
 
@@ -83,7 +85,7 @@ export default function AddExpenseSheet({
   if (formKey !== lastKey) {
     setLastKey(formKey);
     if (formKey) {
-      setForm(editingExpense ? formFromExpense(editingExpense) : newForm(members, userId));
+      setForm(editingExpense ? formFromExpense(editingExpense, members) : newForm(members, userId));
       setError('');
     }
   }
