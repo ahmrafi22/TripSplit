@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Space_Grotesk, Inter, JetBrains_Mono } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
+import PwaSetup from '@/components/PwaSetup';
 import './globals.css';
 
 const spaceGrotesk = Space_Grotesk({
@@ -27,6 +28,10 @@ export const metadata: Metadata = {
   icons: {
     icon: '/favicon.svg',
   },
+  appleWebApp: {
+    capable: true,
+    title: 'TripSplit',
+  },
 };
 
 export default function RootLayout({
@@ -39,7 +44,7 @@ export default function RootLayout({
       lang="en"
       className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body>{children}<Analytics /></body>
+      <body>{children}<PwaSetup /><Analytics /></body>
     </html>
   );
 }
