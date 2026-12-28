@@ -20,8 +20,9 @@ export function dayGroupLabel(ts: number): string {
   const date = new Date(ts);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const diff = (today.getTime() - d.getTime()) / 86400000;
-  if (diff === 0) return 'Today';
+  // Rounded because days are 23 or 25 hours long around DST changes
+  const diff = Math.round((today.getTime() - d.getTime()) / 86400000);
+  if (diff <= 0) return 'Today';
   if (diff === 1) return 'Yesterday';
   if (diff < 7)
     return date.toLocaleDateString('en-US', { weekday: 'long' });
