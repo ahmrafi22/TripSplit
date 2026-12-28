@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/backend/lib/supabase/client';
 import { TripRow } from '@/lib/types';
-import { PiSquareSplitHorizontalFill } from 'react-icons/pi';
 import { FiPlus, FiLogIn, FiLogOut, FiCopy, FiCheck, FiLoader, FiTrash2, FiArrowRight } from 'react-icons/fi';
 import { initials } from '@/lib/helpers';
 import { logout } from '@/lib/account';
@@ -234,9 +233,7 @@ export default function TripsPage() {
           <div className="trips-list">
             {trips.length === 0 ? (
               <div className="trips-empty">
-                <div className="trips-empty-icon">
-                  <PiSquareSplitHorizontalFill size={40} />
-                </div>
+                <Logo className="trips-empty-icon" />
                 <div className="trips-empty-title">No trips yet</div>
                 <div className="trips-empty-sub">Create a trip or join one with a code.</div>
               </div>

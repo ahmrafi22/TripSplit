@@ -2726,8 +2726,9 @@ input:focus {
 }
 
 .trips-empty-icon {
-  margin-bottom: 16px;
-  opacity: 0.3;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 16px;
 }
 
 .trips-empty-title {
