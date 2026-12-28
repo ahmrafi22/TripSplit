@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/backend/lib/supabase/server';
+import { fetchExpenses } from '@/backend/lib/expenses';
 
 export async function DELETE(
   _request: NextRequest,
@@ -25,13 +26,20 @@ export async function DELETE(
     return NextResponse.json({ error: 'Not a member of this trip' }, { status: 403 });
   }
 
-  const { error: dErr } = await supabase
+  // RLS only lets the creator delete a trip; anyone else matches zero rows without an error
+  const { data: deleted, error: dErr } = await supabase
     .from('trips')
     .delete()
-    .eq('id', id);
+    .eq('id', id)
+    .eq('created_by', user.id)
+    .select('id');
 
   if (dErr) {
     return NextResponse.json({ error: dErr.message }, { status: 500 });
+  }
+
+  if (deleted.length === 0) {
+    return NextResponse.json({ error: 'Only the trip creator can delete it' }, { status: 403 });
   }
 
   return NextResponse.json({ success: true });
@@ -73,7 +81,8 @@ export async function GET(
   const { data: members, error: mErr } = await supabase
     .from('trip_members')
     .select('id, user_id, name, color, avatar_url')
-    .eq('trip_id', id);
+    .eq('trip_id', id)
+    .order('joined_at', { ascending: true });
 
   if (mErr) {
     return NextResponse.json({ error: mErr.message }, { status: 500 });
@@ -82,7 +91,7 @@ export async function GET(
   // Backfill: if current user's member row has no avatar but auth metadata does, sync it
   const userAvatar = user.user_metadata?.avatar_url;
   if (userAvatar) {
-    const myMember = members?.find((m: any) => m.user_id === user.id && !m.avatar_url);
+    const myMember = members?.find((m) => m.user_id === user.id && !m.avatar_url);
     if (myMember) {
       await supabase
         .from('trip_members')
@@ -94,50 +103,11 @@ export async function GET(
 
   // Keep user_id in response so client can identify current user's member entry
 
-  const { data: expenseRows, error: eErr } = await supabase
-    .from('expenses')
-    .select('*')
-    .eq('trip_id', id)
-    .order('created_at', { ascending: false });
+  const { expenses, error: eErr } = await fetchExpenses(supabase, id);
 
   if (eErr) {
     return NextResponse.json({ error: eErr.message }, { status: 500 });
   }
-
-  const expenseIds = expenseRows.map((e: any) => e.id);
-
-  const { data: payerRows } = await supabase
-    .from('expense_payers')
-    .select('*')
-    .in('expense_id', expenseIds.length > 0 ? expenseIds : ['none']);
-
-  const { data: splitRows } = await supabase
-    .from('expense_splits')
-    .select('*')
-    .in('expense_id', expenseIds.length > 0 ? expenseIds : ['none']);
-
-  const payersByExpense: Record<string, { id: string; amount: number }[]> = {};
-  (payerRows || []).forEach((p: any) => {
-    if (!payersByExpense[p.expense_id]) payersByExpense[p.expense_id] = [];
-    payersByExpense[p.expense_id].push({ id: p.member_id, amount: Number(p.amount) });
-  });
-
-  const splitsByExpense: Record<string, string[]> = {};
-  (splitRows || []).forEach((s: any) => {
-    if (!splitsByExpense[s.expense_id]) splitsByExpense[s.expense_id] = [];
-    splitsByExpense[s.expense_id].push(s.member_id);
-  });
-
-  const expenses = expenseRows.map((e: any) => ({
-    id: e.id,
-    title: e.title,
-    category: e.category,
-    amount: Number(e.amount),
-    ts: new Date(e.created_at).getTime(),
-    created_by: e.created_by,
-    payers: payersByExpense[e.id] || [],
-    split: splitsByExpense[e.id] || [],
-  }));
 
   return NextResponse.json({ trip, members, expenses });
 }
