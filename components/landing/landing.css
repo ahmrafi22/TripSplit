@@ -132,6 +132,167 @@ html:has(.ld) {
   box-shadow: none;
 }
 
+/* ---------- Hero ---------- */
+.ld-hero {
+  --ws: 0.88; /* app window scale */
+  position: relative;
+  padding-top: clamp(108px, 15vh, 156px);
+  background: linear-gradient(180deg, #D2E5E2 0%, #E6EFEA 42%, #FBE6D8 78%);
+  overflow: clip;
+}
+
+.ld-hero-copy {
+  position: relative;
+  z-index: 4;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.ld-hero h1 {
+  font-size: clamp(45px, min(8.4vw, 15vh), 116px);
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+}
+
+.ld-hero h1 span {
+  display: block;
+  animation: ld-rise 0.9s var(--ease) both;
+}
+
+.ld-hero h1 span + span {
+  animation-delay: 0.08s;
+}
+
+.ld-hero-copy > p {
+  max-width: 34em;
+  margin: 26px auto 0;
+  color: #3B544F;
+  font-size: clamp(17px, 1.6vw, 21px);
+  text-wrap: pretty;
+  animation: ld-rise 0.9s 0.16s var(--ease) both;
+}
+
+.ld-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 30px;
+  animation: ld-rise 0.9s 0.24s var(--ease) both;
+}
+
+.ld-stage {
+  position: relative;
+  width: calc(1200px * var(--ws));
+  height: calc(760px * var(--ws) + 150px);
+  margin: 128px auto 0;
+  perspective: 1300px;
+  perspective-origin: 50% 20%;
+}
+
+.ld-sun {
+  position: absolute;
+  left: 50%;
+  top: -96px;
+  width: min(620px, 88vw);
+  aspect-ratio: 1;
+  margin-left: calc(min(620px, 88vw) / -2);
+}
+
+.ld-sun i,
+.ld-end .ld-sun {
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 22%, #FFB27E 0%, #FF8259 38%, #FF6B4A 72%);
+  box-shadow: 0 0 120px 30px rgba(255, 138, 91, 0.45);
+}
+
+.ld-sun i {
+  width: 100%;
+  height: 100%;
+  animation: ld-sunrise 1.6s 0.1s var(--ease) both;
+}
+
+/* The horizon the sun comes up behind */
+.ld-ground {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(130vw, 1000px);
+  height: 46%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #164945 0%, var(--deep) 70%);
+  border-radius: 50% 50% 0 0 / 90px 90px 0 0;
+  box-shadow: 0 -1px 0 rgba(255, 190, 150, 0.5);
+}
+
+.ld-window-rise {
+  position: absolute;
+  inset: 0 0 auto;
+  transform-style: preserve-3d;
+  animation: ld-stage-in 1.2s 0.25s var(--ease) both;
+}
+
+.ld-window {
+  width: calc(1200px * var(--ws));
+  height: calc(760px * var(--ws));
+  transform-origin: 50% 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--bg-1);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 0 0 9px #08201E, 0 0 0 10px rgba(255, 255, 255, 0.1),
+    0 40px 60px -20px rgba(5, 20, 19, 0.55), 0 90px 120px -30px rgba(5, 20, 19, 0.7);
+}
+
+.ld-window-inner {
+  width: 1200px;
+  height: 760px;
+  transform: scale(var(--ws));
+  transform-origin: 0 0;
+}
+
+.ld-hero-phone {
+  --ps: 0.7;
+  position: absolute;
+  z-index: 3;
+  right: -34px;
+  bottom: 34px;
+}
+
+.ld-hero-phone .ld-phone,
+.ld-float > * {
+  animation: ld-rise-far 1.2s 0.5s var(--ease) both;
+}
+
+.ld-float {
+  position: absolute;
+  z-index: 4;
+  left: -104px;
+  top: 340px;
+}
+
+.ld-float > * {
+  rotate: -6deg;
+  animation-delay: 0.65s;
+}
+
+
+@keyframes ld-rise {
+  from { opacity: 0; transform: translateY(28px); }
+}
+
+@keyframes ld-rise-far {
+  from { opacity: 0; transform: translateY(120px); }
+}
+
+@keyframes ld-sunrise {
+  from { transform: translateY(70%); }
+}
+
+@keyframes ld-stage-in {
+  from { opacity: 0; transform: translateY(140px); }
+}
+
 /* ---------- Paper: receipts and payment slips ---------- */
 /* The torn edge is a mask, which would clip a shadow on the same element */
 .ld-paper {
