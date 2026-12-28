@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/backend/lib/supabase/server';
 import { fetchMemberIds, parseExpense } from '@/backend/lib/expenses';
 import { readBody } from '@/backend/lib/http';
+import { deleteExpense, saveExpense } from '@/backend/lib/saveExpense';
 
 export async function PATCH(
   request: NextRequest,
@@ -39,64 +40,23 @@ export async function PATCH(
   if (!input) {
     return NextResponse.json({ error: inputError }, { status: 400 });
   }
-  const { title, category, amount, payers, split } = input;
 
-  const [oldPayers, oldSplits] = await Promise.all([
-    supabase.from('expense_payers').select('id').eq('expense_id', expenseId),
-    supabase.from('expense_splits').select('id').eq('expense_id', expenseId),
-  ]);
-  const readErr = oldPayers.error || oldSplits.error;
-  if (readErr) {
-    return NextResponse.json({ error: readErr.message }, { status: 500 });
+  const now = new Date();
+  const saved = await saveExpense(supabase, {
+    ...input,
+    id: expenseId,
+    tripId: id,
+    userId: user.id,
+    isNew: false,
+    createdAt: now,
+    editedAt: now,
+  });
+
+  if (saved.result === 'failed') {
+    return NextResponse.json({ error: saved.error.message }, { status: 500 });
   }
-
-  // Write the new rows before removing the old ones, so a failed insert
-  // can be undone and never leaves the expense without payers or splits.
-  const newPayers = await supabase
-    .from('expense_payers')
-    .insert(payers.map((p) => ({ expense_id: expenseId, member_id: p.id, amount: p.amount })))
-    .select('id');
-
-  if (newPayers.error) {
-    return NextResponse.json({ error: newPayers.error.message }, { status: 500 });
-  }
-
-  const newSplits = await supabase
-    .from('expense_splits')
-    .insert(split.map((memberId) => ({ expense_id: expenseId, member_id: memberId })))
-    .select('id');
-
-  if (newSplits.error) {
-    await supabase.from('expense_payers').delete().in('id', newPayers.data.map((r) => r.id));
-    return NextResponse.json({ error: newSplits.error.message }, { status: 500 });
-  }
-
-  const { error: dpErr } = await supabase
-    .from('expense_payers')
-    .delete()
-    .in('id', oldPayers.data!.map((r) => r.id));
-
-  if (dpErr) {
-    return NextResponse.json({ error: dpErr.message }, { status: 500 });
-  }
-
-  const { error: dsErr } = await supabase
-    .from('expense_splits')
-    .delete()
-    .in('id', oldSplits.data!.map((r) => r.id));
-
-  if (dsErr) {
-    return NextResponse.json({ error: dsErr.message }, { status: 500 });
-  }
-
-  // Last, because this is the change that tells other devices to refetch
-  const { error: uErr } = await supabase
-    .from('expenses')
-    .update({ title, category, amount })
-    .eq('id', expenseId);
-
-  if (uErr) {
-    return NextResponse.json({ error: uErr.message }, { status: 500 });
+  if (saved.result === 'gone') {
+    return NextResponse.json({ error: 'Expense not found' }, { status: 404 });
   }
 
   return NextResponse.json({ success: true });
@@ -129,10 +89,7 @@ export async function DELETE(
     return NextResponse.json({ error: 'Not your expense' }, { status: 403 });
   }
 
-  const { error: dErr } = await supabase
-    .from('expenses')
-    .delete()
-    .eq('id', expenseId);
+  const dErr = await deleteExpense(supabase, expenseId, user.id);
 
   if (dErr) {
     return NextResponse.json({ error: dErr.message }, { status: 500 });
