@@ -28,7 +28,10 @@ interface DesktopTripViewProps {
   userId?: string;
   onEditExpense?: (expense: Expense) => void;
   onDeleteExpense?: (expense: Expense) => void;
-  deletingId?: string | null;
+  doubles?: Map<string, Expense>;
+  onKeepBoth?: (expense: Expense, double: Expense) => void;
+  /** Shown above the settlement plan when it may be out of date */
+  settleNotice?: string;
   user?: { id: string; email: string; name: string; avatar_url: string | null } | null;
   onAvatarChange?: (url: string) => void;
 }
@@ -41,7 +44,9 @@ export default function DesktopTripView({
   userId,
   onEditExpense,
   onDeleteExpense,
-  deletingId,
+  doubles,
+  onKeepBoth,
+  settleNotice,
   user,
   onAvatarChange,
 }: DesktopTripViewProps) {
@@ -122,7 +127,8 @@ export default function DesktopTripView({
                     userId={userId}
                     onEdit={onEditExpense}
                     onDelete={onDeleteExpense}
-                    deleting={deletingId === item.data.id}
+                    double={doubles?.get(item.data.id)}
+                    onKeepBoth={onKeepBoth}
                   />
                 )
               )
@@ -182,6 +188,7 @@ export default function DesktopTripView({
                 {tx.length} step{tx.length !== 1 ? 's' : ''}
               </div>
             </div>
+            {settleNotice && <p className="settle-notice">{settleNotice}</p>}
             <div className="settle-plan" style={{ padding: 0 }}>
               <div className="settle-plan-list">
                 {tx.length === 0 ? (

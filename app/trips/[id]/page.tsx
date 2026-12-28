@@ -1,11 +1,14 @@
 'use client';
 
-import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Page, Expense, Member, TripRow } from '@/lib/types';
-import { createClient } from '@/backend/lib/supabase/client';
+import { Page, Expense } from '@/lib/types';
+import { relTime } from '@/lib/helpers';
 import { useBreakpoint } from '@/lib/useBreakpoint';
+import { useDoubles } from '@/lib/doubles';
+import { setAccount, useOffline } from '@/lib/offline/store';
+import { useTrip } from '@/lib/offline/useTrip';
 import TopBar from '@/components/TopBar';
 import TabBar from '@/components/TabBar';
 import DashboardPage from '@/components/DashboardPage';
@@ -13,14 +16,10 @@ import SettlePage from '@/components/SettlePage';
 import ProfilePage from '@/components/ProfilePage';
 import DesktopTripView from '@/components/DesktopTripView';
 import AddExpenseSheet from '@/components/AddExpenseSheet';
+import EmptyState from '@/components/EmptyState';
 import RandomLetterSwap from '@/components/RandomLetterSwap';
-
-interface User {
-  id: string;
-  email: string;
-  name: string;
-  avatar_url: string | null;
-}
+import SyncBar from '@/components/SyncBar';
+import TripEnded from '@/components/TripEnded';
 
 export default function TripDetailPage() {
   const router = useRouter();
@@ -28,16 +27,16 @@ export default function TripDetailPage() {
   const tripId = params.id as string;
   const bp = useBreakpoint();
 
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const {
+    user, trip, members, expenses, savedAt, changes, ended, unavailable,
+    refresh, addExpense, updateExpense, deleteExpense,
+  } = useTrip(tripId);
+  const { doubles, keepBoth } = useDoubles(expenses);
+
   const [selectedPage, setPage] = useState<Page>('dashboard');
   const [direction, setDirection] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
-  const [trip, setTrip] = useState<TripRow | null>(null);
-  const [members, setMembers] = useState<Member[]>([]);
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const isDesktop = bp === 'desktop';
   const isTablet = bp === 'tablet';
@@ -56,153 +55,36 @@ export default function TripDetailPage() {
     setPage(newPage);
   }, [page, pageOrder]);
 
-  // Only the newest request may update state, so a slow older response can't undo it
-  const requestSeq = useRef(0);
-
-  const refreshTripData = useCallback(async () => {
-    const seq = ++requestSeq.current;
-    const res = await fetch(`/api/trips/${tripId}`);
-    if (seq !== requestSeq.current) return;
-    if (!res.ok) {
-      // Trip deleted or no longer accessible; other errors keep what is on screen
-      if (res.status === 403 || res.status === 404) router.replace('/trips');
-      throw new Error('Could not load trip');
-    }
-    const data = await res.json();
-    if (seq !== requestSeq.current) return;
-    setTrip(data.trip);
-    setMembers(data.members || []);
-    setExpenses(data.expenses || []);
-  }, [tripId, router]);
-
-  const refreshQuietly = useCallback(
-    () => refreshTripData().catch(() => { /* next update retries */ }),
-    [refreshTripData]
-  );
-
-  useEffect(() => {
-    const supabase = createClient();
-    let channel: ReturnType<typeof supabase.channel> | null = null;
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    // One save touches several rows, so wait for the burst to finish
-    const scheduleRefresh = () => {
-      clearTimeout(timer);
-      timer = setTimeout(refreshQuietly, 250);
-    };
-
-    // Phones drop the realtime connection in the background
-    const onVisible = () => {
-      if (channel && document.visibilityState === 'visible') scheduleRefresh();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-
-    supabase.auth.getUser().then(({ data }) => {
-      if (cancelled) return;
-      if (!data.user) {
-        router.replace('/join');
-        return;
-      }
-      setUser({
-        id: data.user.id,
-        email: data.user.email ?? '',
-        name: data.user.user_metadata?.name ?? '',
-        avatar_url: data.user.user_metadata?.avatar_url ?? null,
-      });
-      setLoading(false);
-      refreshTripData()
-        .catch(() => { if (!cancelled) router.replace('/trips'); });
-
-      channel = supabase
-        .channel(`trip-${tripId}`)
-        .on('postgres_changes',
-          { event: '*', schema: 'public', table: 'expenses', filter: `trip_id=eq.${tripId}` },
-          scheduleRefresh
-        )
-        .on('postgres_changes',
-          { event: '*', schema: 'public', table: 'trip_members', filter: `trip_id=eq.${tripId}` },
-          scheduleRefresh
-        )
-        // Splits are written after the expense row; without this, other devices
-        // could refetch too early and show an expense with nobody in it
-        .on('postgres_changes',
-          { event: 'INSERT', schema: 'public', table: 'expense_splits' },
-          scheduleRefresh
-        )
-        .subscribe();
-    });
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-      if (channel) supabase.removeChannel(channel);
-    };
-  }, [router, tripId, refreshTripData, refreshQuietly]);
-
-  // Throws on failure so the sheet stays open with the user's input and shows the error
-  const saveExpense = useCallback(async (url: string, method: 'POST' | 'PATCH', expense: Expense) => {
-    let res: Response;
-    try {
-      res = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: expense.title,
-          category: expense.category,
-          amount: expense.amount,
-          payers: expense.payers,
-          split: expense.split,
-        }),
-      });
-    } catch {
-      throw new Error('Network error. Please try again.');
-    }
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      throw new Error(data?.error || 'Could not save the expense. Please try again.');
-    }
-    await refreshQuietly();
+  const handleSheetClose = useCallback(() => {
     setSheetOpen(false);
     setEditingExpense(null);
-  }, [refreshQuietly]);
+  }, []);
 
-  const handleAddExpense = useCallback(
-    (expense: Expense) => saveExpense(`/api/trips/${tripId}/expenses`, 'POST', expense),
-    [saveExpense, tripId]
-  );
-
-  const handleUpdateExpense = useCallback(
-    (expense: Expense) => saveExpense(`/api/trips/${tripId}/expenses/${expense.id}`, 'PATCH', expense),
-    [saveExpense, tripId]
-  );
+  // Closes as soon as the expense is stored on this device; sending it happens in the background.
+  // Throws on failure so the sheet stays open with the user's input and shows the error.
+  const handleSubmit = useCallback(async (expense: Expense) => {
+    await (editingExpense ? updateExpense(expense) : addExpense(expense));
+    handleSheetClose();
+  }, [editingExpense, addExpense, updateExpense, handleSheetClose]);
 
   const handleDeleteExpense = useCallback(async (expense: Expense) => {
     if (!confirm(`Delete "${expense.title}"? This cannot be undone.`)) return;
-    setDeletingId(expense.id);
     try {
-      const res = await fetch(`/api/trips/${tripId}/expenses/${expense.id}`, {
-        method: 'DELETE',
-      });
-      if (!res.ok) throw new Error();
-      await refreshQuietly();
+      await deleteExpense(expense);
     } catch {
       alert('Could not delete the expense. Please try again.');
-    } finally {
-      setDeletingId(null);
     }
-  }, [tripId, refreshQuietly]);
+  }, [deleteExpense]);
 
   const handleEditExpense = useCallback((expense: Expense) => {
     setEditingExpense(expense);
     setSheetOpen(true);
   }, []);
 
-  const handleSheetClose = useCallback(() => {
-    setSheetOpen(false);
-    setEditingExpense(null);
-  }, []);
+  const handleAvatarChange = useCallback((url: string) => {
+    if (user) void setAccount({ ...user, avatar_url: url });
+    void refresh();
+  }, [user, refresh]);
 
   const patchedMembers = useMemo(() => {
     if (!user?.avatar_url) return members;
@@ -216,10 +98,29 @@ export default function TripDetailPage() {
     return Math.max(...expenses.map((e) => e.ts));
   }, [expenses]);
 
+  const offline = useOffline((s) => s.offline);
+  const settleNotice = offline && savedAt
+    ? `You’re offline and this was last updated ${relTime(savedAt).toLowerCase()}. Others may have added expenses since, so check again online before anyone pays.`
+    : undefined;
+
   const frameClass = isDesktop ? 'frame layout-desktop' : isTablet ? 'frame layout-tablet' : 'frame';
 
-  // A failed first load redirects to /trips, so no trip here means it is still loading
-  if (loading || !trip) {
+  // The trip was never opened on this device, so there is nothing to show offline
+  if (unavailable) {
+    return (
+      <div className={frameClass}>
+        <div className="app">
+          <TopBar onBack={() => router.push('/trips')} />
+          <EmptyState
+            title="This trip isn’t saved here yet"
+            subtitle="Open it once while you’re online. After that it works offline too."
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (!trip || !user) {
     return (
       <div className={frameClass}>
         <div className="app">
@@ -229,6 +130,10 @@ export default function TripDetailPage() {
     );
   }
 
+  const status = ended
+    ? <TripEnded tripId={tripId} changes={changes} />
+    : <SyncBar savedAt={savedAt} />;
+
   // ── Desktop: all content visible, left scrolls / right fixed ──
   if (isDesktop) {
     return (
@@ -236,33 +141,33 @@ export default function TripDetailPage() {
         <div className="app">
           <TopBar
             lastUpdate={latestUpdate}
-            avatarUrl={user?.avatar_url}
-            userName={user?.name}
+            avatarUrl={user.avatar_url}
+            userName={user.name}
             onBack={() => router.push('/trips')}
           />
+          {status}
           <DesktopTripView
             tripName={trip.name}
             members={patchedMembers}
             expenses={expenses}
             onAddExpense={() => setSheetOpen(true)}
-            userId={user?.id}
+            userId={user.id}
             onEditExpense={handleEditExpense}
             onDeleteExpense={handleDeleteExpense}
-            deletingId={deletingId}
+            doubles={doubles}
+            onKeepBoth={keepBoth}
+            settleNotice={settleNotice}
             user={user}
-            onAvatarChange={(url) => {
-              setUser((u) => u ? { ...u, avatar_url: url } : u);
-              refreshQuietly();
-            }}
+            onAvatarChange={handleAvatarChange}
           />
         </div>
         <AddExpenseSheet
           open={sheetOpen}
           members={patchedMembers}
           onClose={handleSheetClose}
-          onSubmit={editingExpense ? handleUpdateExpense : handleAddExpense}
+          onSubmit={handleSubmit}
           editingExpense={editingExpense}
-        userId={user?.id}
+          userId={user.id}
         />
       </div>
     );
@@ -272,7 +177,8 @@ export default function TripDetailPage() {
   return (
     <div className={frameClass}>
       <div className="app">
-        <TopBar lastUpdate={latestUpdate} avatarUrl={user?.avatar_url} userName={user?.name} />
+        <TopBar lastUpdate={latestUpdate} avatarUrl={user.avatar_url} userName={user.name} />
+        {status}
         <div className="scroll" style={{ overflowX: 'hidden' }}>
           <AnimatePresence mode="popLayout" custom={direction}>
             <motion.div
@@ -294,35 +200,30 @@ export default function TripDetailPage() {
                   members={patchedMembers}
                   expenses={expenses}
                   onAddExpense={() => setSheetOpen(true)}
-                  userId={user?.id}
+                  userId={user.id}
                   onEditExpense={handleEditExpense}
                   onDeleteExpense={handleDeleteExpense}
-                  deletingId={deletingId}
+                  doubles={doubles}
+                  onKeepBoth={keepBoth}
                 />
               ) : page === 'settle' && isTablet ? (
                 <div>
-                  <SettlePage members={patchedMembers} expenses={expenses} />
+                  <SettlePage members={patchedMembers} expenses={expenses} notice={settleNotice} />
                   <div style={{ padding: '0 16px 24px' }}>
                     <ProfilePage
                       expenses={expenses}
-                      user={user!}
-                      onAvatarChange={(url) => {
-                        setUser((u) => u ? { ...u, avatar_url: url } : u);
-                        refreshQuietly();
-                      }}
+                      user={user}
+                      onAvatarChange={handleAvatarChange}
                     />
                   </div>
                 </div>
               ) : page === 'settle' ? (
-                <SettlePage members={patchedMembers} expenses={expenses} />
+                <SettlePage members={patchedMembers} expenses={expenses} notice={settleNotice} />
               ) : (
                 <ProfilePage
                   expenses={expenses}
-                  user={user!}
-                  onAvatarChange={(url) => {
-                    setUser((u) => u ? { ...u, avatar_url: url } : u);
-                    refreshQuietly();
-                  }}
+                  user={user}
+                  onAvatarChange={handleAvatarChange}
                 />
               )}
             </motion.div>
@@ -341,9 +242,9 @@ export default function TripDetailPage() {
         open={sheetOpen}
         members={patchedMembers}
         onClose={handleSheetClose}
-        onSubmit={editingExpense ? handleUpdateExpense : handleAddExpense}
+        onSubmit={handleSubmit}
         editingExpense={editingExpense}
-        userId={user?.id}
+        userId={user.id}
       />
     </div>
   );

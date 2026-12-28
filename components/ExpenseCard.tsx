@@ -5,7 +5,7 @@ import { CATEGORIES } from '@/lib/constants';
 import { money, relTime } from '@/lib/helpers';
 import { MiniAvatar } from './Avatar';
 import CategoryIcon from './CategoryIcon';
-import { FiEdit2, FiTrash2, FiLoader } from 'react-icons/fi';
+import { FiAlertCircle, FiClock, FiCopy, FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface ExpenseCardProps {
@@ -16,10 +16,12 @@ interface ExpenseCardProps {
   userId?: string;
   onEdit?: (expense: Expense) => void;
   onDelete?: (expense: Expense) => void;
-  deleting?: boolean;
+  /** Another expense that may be the same one, added by someone else */
+  double?: Expense;
+  onKeepBoth?: (expense: Expense, double: Expense) => void;
 }
 
-export default function ExpenseCard({ expense, members, expanded, onToggle, userId, onEdit, onDelete, deleting }: ExpenseCardProps) {
+export default function ExpenseCard({ expense, members, expanded, onToggle, userId, onEdit, onDelete, double, onKeepBoth }: ExpenseCardProps) {
   const cat = CATEGORIES[expense.category] || CATEGORIES.fun;
   const payers = expense.payers
     .map((p) => ({ member: members.find((m) => m.id === p.id), amount: p.amount }))
@@ -30,6 +32,7 @@ export default function ExpenseCard({ expense, members, expanded, onToggle, user
     .filter(Boolean) as Member[];
 
   const isOwner = !userId || expense.created_by === userId;
+  const doubleBy = double && members.find((m) => m.user_id && m.user_id === double.created_by)?.name;
 
   return (
     <div className={`exp-card${expanded ? ' exp-card--expanded' : ''}`}>
@@ -66,6 +69,15 @@ export default function ExpenseCard({ expense, members, expanded, onToggle, user
             <span className="meta-sep" />
             <span className="exp-time-inline">{relTime(expense.ts)}</span>
           </div>
+          {expense.sync === 'waiting' && (
+            <div className="exp-flag exp-flag--waiting"><FiClock size={11} /> Not synced yet</div>
+          )}
+          {expense.sync === 'refused' && (
+            <div className="exp-flag exp-flag--refused"><FiAlertCircle size={11} /> Couldn’t sync</div>
+          )}
+          {double && (
+            <div className="exp-flag"><FiCopy size={11} /> Possible duplicate</div>
+          )}
 
           <AnimatePresence>
             {expanded && (
@@ -102,14 +114,28 @@ export default function ExpenseCard({ expense, members, expanded, onToggle, user
                     </span>
                   </div>
                 </div>
+                {expense.sync === 'refused' && (
+                  <p className="exp-note exp-note--refused">
+                    {expense.syncError}. Edit it to try again, or delete it. Until then only you can see this change.
+                  </p>
+                )}
+                {double && (
+                  <div className="exp-note">
+                    {doubleBy ?? 'Someone else'} added “{double.title}” with the same amount and payer.
+                    If it’s the same expense, one of you can delete yours.
+                    <button onClick={(e) => { e.stopPropagation(); onKeepBoth?.(expense, double); }}>
+                      Not a duplicate
+                    </button>
+                  </div>
+                )}
                 {isOwner && (
                   <div className="exp-actions">
                     <button className="exp-action-btn" onClick={(e) => { e.stopPropagation(); onEdit?.(expense); }}>
                       <FiEdit2 size={14} />
                       Edit
                     </button>
-                    <button className="exp-action-btn exp-action-btn--delete" onClick={(e) => { e.stopPropagation(); onDelete?.(expense); }} disabled={deleting}>
-                      {deleting ? <FiLoader size={14} className="spin" /> : <FiTrash2 size={14} />}
+                    <button className="exp-action-btn exp-action-btn--delete" onClick={(e) => { e.stopPropagation(); onDelete?.(expense); }}>
+                      <FiTrash2 size={14} />
                       Delete
                     </button>
                   </div>

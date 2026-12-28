@@ -16,7 +16,8 @@ interface DashboardPageProps {
   userId?: string;
   onEditExpense?: (expense: Expense) => void;
   onDeleteExpense?: (expense: Expense) => void;
-  deletingId?: string | null;
+  doubles?: Map<string, Expense>;
+  onKeepBoth?: (expense: Expense, double: Expense) => void;
 }
 
 export default function DashboardPage({
@@ -27,7 +28,8 @@ export default function DashboardPage({
   userId,
   onEditExpense,
   onDeleteExpense,
-  deletingId,
+  doubles,
+  onKeepBoth,
 }: DashboardPageProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const sorted = [...expenses].sort((a, b) => b.ts - a.ts);
@@ -72,7 +74,8 @@ export default function DashboardPage({
                 userId={userId}
                 onEdit={onEditExpense}
                 onDelete={onDeleteExpense}
-                deleting={deletingId === item.data.id}
+                double={doubles?.get(item.data.id)}
+                onKeepBoth={onKeepBoth}
               />
             )
           )

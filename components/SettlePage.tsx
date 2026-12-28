@@ -17,9 +17,11 @@ import { FiArrowRight, FiMinus, FiPlus } from 'react-icons/fi';
 interface SettlePageProps {
   members: Member[];
   expenses: Expense[];
+  /** Shown above the settlement plan when it may be out of date */
+  notice?: string;
 }
 
-export default function SettlePage({ members, expenses }: SettlePageProps) {
+export default function SettlePage({ members, expenses, notice }: SettlePageProps) {
   const bals = balances(members, expenses);
   const tx = computeSettlements(bals);
   const cats = spendingByCategory(expenses);
@@ -77,6 +79,7 @@ export default function SettlePage({ members, expenses }: SettlePageProps) {
           {tx.length} step{tx.length !== 1 ? 's' : ''}
         </div>
       </div>
+      {notice && <p className="settle-notice">{notice}</p>}
       <div className="settle-plan">
         <div className="settle-plan-list">
           {tx.length === 0 ? (
