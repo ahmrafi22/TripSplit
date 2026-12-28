@@ -40,8 +40,7 @@ export default function ProfilePage({ expenses, user, onAvatarChange }: ProfileP
   }, [user.name]);
 
   const handleLogout = async () => {
-    await logout();
-    router.push('/join');
+    if (await logout()) router.push('/join');
   };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {

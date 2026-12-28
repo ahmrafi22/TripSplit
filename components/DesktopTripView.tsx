@@ -76,8 +76,7 @@ export default function DesktopTripView({
   };
 
   const handleLogout = async () => {
-    await logout();
-    router.push('/join');
+    if (await logout()) router.push('/join');
   };
 
   return (
