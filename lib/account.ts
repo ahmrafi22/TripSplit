@@ -3,18 +3,42 @@
 import { createClient } from '@/backend/lib/supabase/client';
 import { forgetAccount, getState } from './offline/store';
 
+const PHOTO_SIZE = 512;
+
+/** Scales a photo down to what the app shows. Phone photos are megabytes, and every member keeps a copy. */
+async function shrinkPhoto(file: File): Promise<Blob> {
+  if (file.type === 'image/gif') return file; // would lose its animation
+  try {
+    const image = await createImageBitmap(file);
+    const scale = Math.min(1, PHOTO_SIZE / Math.min(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = '#fff'; // JPEG has no transparency
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    image.close();
+    const small = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    return small && small.size < file.size ? small : file;
+  } catch {
+    return file; // a format this browser can't read
+  }
+}
+
 /** Uploads a profile photo, saves it to the account and returns its public URL. Throws on failure. */
 export async function uploadAvatar(userId: string, file: File): Promise<string> {
   if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.');
   if (getState().offline) throw new Error('changing your photo needs internet.');
 
   const supabase = createClient();
-  const ext = file.name.split('.').pop() ?? 'png';
+  const photo = await shrinkPhoto(file);
+  const ext = photo === file ? file.name.split('.').pop() ?? 'png' : 'jpg';
   const path = `${userId}/${Date.now()}.${ext}`;
 
   const { error } = await supabase.storage
     .from('avatars')
-    .upload(path, file, { upsert: true });
+    .upload(path, photo, { upsert: true, contentType: photo.type });
   if (error) throw error;
 
   const { publicUrl } = supabase.storage.from('avatars').getPublicUrl(path).data;
