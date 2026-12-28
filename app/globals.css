@@ -553,8 +553,40 @@ summary {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 8px;
+  overscroll-behavior: contain;
+  padding: 8px 0 20px;
+}
+
+/* The tabs of a trip sit side by side, so each keeps its place and its scroll position */
+.tab-pages {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tab-page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 8px 0 calc(100px + env(safe-area-inset-bottom)); /* clear of the floating bar */
+  transition: transform 0.28s var(--ease), opacity 0.2s;
+}
+
+.tab-page[data-side] {
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.28s var(--ease), opacity 0.16s, visibility 0s 0.28s;
+}
+
+.tab-page[data-side='left'] {
+  transform: translateX(-20%);
+}
+
+.tab-page[data-side='right'] {
+  transform: translateX(20%);
 }
 
 /* ================= BOARDING PASS ================= */

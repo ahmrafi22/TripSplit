@@ -1,16 +1,18 @@
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { FiWifiOff } from 'react-icons/fi';
 import { Page, Expense } from '@/lib/types';
-import { relTime } from '@/lib/helpers';
+import { ask } from '@/lib/dialog';
+import { relTime, withDistinctColors } from '@/lib/helpers';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useDoubles } from '@/lib/doubles';
 import { setAccount, useOffline } from '@/lib/offline/store';
 import { useTrip } from '@/lib/offline/useTrip';
 import TopBar from '@/components/TopBar';
 import TabBar from '@/components/TabBar';
+import TabPages from '@/components/TabPages';
 import DashboardPage from '@/components/DashboardPage';
 import SettlePage from '@/components/SettlePage';
 import ProfilePage from '@/components/ProfilePage';
@@ -34,7 +36,6 @@ export default function TripDetailPage() {
   const { doubles, keepBoth } = useDoubles(expenses);
 
   const [selectedPage, setPage] = useState<Page>('dashboard');
-  const [direction, setDirection] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
@@ -42,18 +43,6 @@ export default function TripDetailPage() {
   const isTablet = bp === 'tablet';
   // Tablet has no Profile tab: the profile sits under Overview (e.g. after rotating a phone)
   const page: Page = isTablet && selectedPage === 'profile' ? 'settle' : selectedPage;
-
-  const pageOrder: Page[] = useMemo(
-    () => isTablet ? ['dashboard', 'settle'] : ['dashboard', 'settle', 'profile'],
-    [isTablet]
-  );
-
-  const handlePageChange = useCallback((newPage: Page) => {
-    const oldIdx = pageOrder.indexOf(page);
-    const newIdx = pageOrder.indexOf(newPage);
-    setDirection(newIdx > oldIdx ? 1 : -1);
-    setPage(newPage);
-  }, [page, pageOrder]);
 
   const handleSheetClose = useCallback(() => {
     setSheetOpen(false);
@@ -68,13 +57,20 @@ export default function TripDetailPage() {
   }, [editingExpense, addExpense, updateExpense, handleSheetClose]);
 
   const handleDeleteExpense = useCallback(async (expense: Expense) => {
-    if (!confirm(`Delete "${expense.title}"? This cannot be undone.`)) return;
+    const sure = await ask({
+      title: `Delete “${expense.title}”?`,
+      text: 'It is removed for everyone on the trip. This can’t be undone.',
+      confirm: 'Delete',
+    });
+    if (!sure) return;
     try {
       await deleteExpense(expense);
     } catch {
-      alert('Could not delete the expense. Please try again.');
+      void ask({ title: 'Could not delete the expense', text: 'Please try again.' });
     }
   }, [deleteExpense]);
+
+  const handleAdd = useCallback(() => setSheetOpen(true), []);
 
   const handleEditExpense = useCallback((expense: Expense) => {
     setEditingExpense(expense);
@@ -87,8 +83,9 @@ export default function TripDetailPage() {
   }, [user, refresh]);
 
   const patchedMembers = useMemo(() => {
-    if (!user?.avatar_url) return members;
-    return members.map((m) =>
+    const shown = withDistinctColors(members);
+    if (!user?.avatar_url) return shown;
+    return shown.map((m) =>
       m.user_id === user.id && !m.avatar_url ? { ...m, avatar_url: user.avatar_url } : m
     );
   }, [members, user]);
@@ -97,6 +94,14 @@ export default function TripDetailPage() {
     if (expenses.length === 0) return undefined;
     return Math.max(...expenses.map((e) => e.ts));
   }, [expenses]);
+
+  const tripName = trip?.name;
+  useEffect(() => {
+    if (!tripName) return;
+    const before = document.title;
+    document.title = `${tripName} · TripSplit`;
+    return () => { document.title = before; };
+  }, [tripName]);
 
   const offline = useOffline((s) => s.offline);
   const settleNotice = offline && savedAt
@@ -114,6 +119,7 @@ export default function TripDetailPage() {
           <EmptyState
             title="This trip isn’t saved here yet"
             subtitle="Open it once while you’re online. After that it works offline too."
+            icon={<FiWifiOff size={36} strokeWidth={1.5} />}
           />
         </div>
       </div>
@@ -124,7 +130,7 @@ export default function TripDetailPage() {
     return (
       <div className={frameClass}>
         <div className="app">
-          <div className="auth-loading"><RandomLetterSwap label="Loading..." fontSize={28} /></div>
+          <div className="auth-loading"><RandomLetterSwap label="Loading..." /></div>
         </div>
       </div>
     );
@@ -134,108 +140,59 @@ export default function TripDetailPage() {
     ? <TripEnded tripId={tripId} changes={changes} />
     : <SyncBar savedAt={savedAt} />;
 
-  // ── Desktop: all content visible, left scrolls / right fixed ──
-  if (isDesktop) {
-    return (
-      <div className={frameClass}>
-        <div className="app">
-          <TopBar
-            lastUpdate={latestUpdate}
-            avatarUrl={user.avatar_url}
-            userName={user.name}
-            onBack={() => router.push('/trips')}
-          />
-          {status}
-          <DesktopTripView
-            tripName={trip.name}
-            members={patchedMembers}
-            expenses={expenses}
-            onAddExpense={() => setSheetOpen(true)}
-            userId={user.id}
-            onEditExpense={handleEditExpense}
-            onDeleteExpense={handleDeleteExpense}
-            doubles={doubles}
-            onKeepBoth={keepBoth}
-            settleNotice={settleNotice}
-            user={user}
-            onAvatarChange={handleAvatarChange}
-          />
-        </div>
-        <AddExpenseSheet
-          open={sheetOpen}
-          members={patchedMembers}
-          onClose={handleSheetClose}
-          onSubmit={handleSubmit}
-          editingExpense={editingExpense}
-          userId={user.id}
-        />
-      </div>
-    );
-  }
+  const dashboard = {
+    tripName: trip.name,
+    tripCode: ended ? undefined : trip.code,
+    members: patchedMembers,
+    expenses,
+    onAddExpense: handleAdd,
+    userId: user.id,
+    onEditExpense: handleEditExpense,
+    onDeleteExpense: handleDeleteExpense,
+    doubles,
+    onKeepBoth: keepBoth,
+  };
+  const settle = (
+    <SettlePage members={patchedMembers} expenses={expenses} userId={user.id} notice={settleNotice} />
+  );
+  const profile = (
+    <ProfilePage expenses={expenses} members={patchedMembers} user={user} onAvatarChange={handleAvatarChange} />
+  );
+  const goBack = () => router.push('/trips');
 
-  // ── Tablet / Mobile: tabbed views ──
   return (
     <div className={frameClass}>
-      <div className="app">
-        <TopBar lastUpdate={latestUpdate} avatarUrl={user.avatar_url} userName={user.name} />
-        {status}
-        <div className="scroll" style={{ overflowX: 'hidden' }}>
-          <AnimatePresence mode="popLayout" custom={direction}>
-            <motion.div
-              key={page}
-              custom={direction}
-              variants={{
-                enter: (dir: number) => ({ x: dir > 0 ? '30%' : '-30%', opacity: 0 }),
-                center: { x: 0, opacity: 1 },
-                exit: (dir: number) => ({ x: dir > 0 ? '-30%' : '30%', opacity: 0 }),
-              }}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.2, ease: 'easeInOut' }}
-            >
-              {page === 'dashboard' ? (
-                <DashboardPage
-                  tripName={trip.name}
-                  members={patchedMembers}
-                  expenses={expenses}
-                  onAddExpense={() => setSheetOpen(true)}
-                  userId={user.id}
-                  onEditExpense={handleEditExpense}
-                  onDeleteExpense={handleDeleteExpense}
-                  doubles={doubles}
-                  onKeepBoth={keepBoth}
-                />
-              ) : page === 'settle' && isTablet ? (
-                <div>
-                  <SettlePage members={patchedMembers} expenses={expenses} notice={settleNotice} />
-                  <div style={{ padding: '0 16px 24px' }}>
-                    <ProfilePage
-                      expenses={expenses}
-                      user={user}
-                      onAvatarChange={handleAvatarChange}
-                    />
-                  </div>
-                </div>
-              ) : page === 'settle' ? (
-                <SettlePage members={patchedMembers} expenses={expenses} notice={settleNotice} />
-              ) : (
-                <ProfilePage
-                  expenses={expenses}
-                  user={user}
-                  onAvatarChange={handleAvatarChange}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        <TabBar
-          active={page}
-          onChange={handlePageChange}
-          onBack={() => router.push('/trips')}
-          tabCount={isTablet ? 2 : 3}
+      <meta name="theme-color" content="#0F3330" />
+      {/* Nothing behind the open sheet can be reached with the keyboard */}
+      <div className="app" inert={sheetOpen}>
+        <TopBar
+          lastUpdate={latestUpdate}
+          avatarUrl={user.avatar_url}
+          userName={user.name}
+          color={patchedMembers.find((m) => m.user_id === user.id)?.color}
+          onBack={isDesktop ? goBack : undefined}
         />
+        {status}
+        {isDesktop ? (
+          // Everything visible at once, each side scrolls by itself
+          <DesktopTripView {...dashboard} settleNotice={settleNotice} user={user} onAvatarChange={handleAvatarChange} />
+        ) : (
+          <>
+            <TabPages
+              active={page}
+              pages={[
+                { page: 'dashboard', content: <DashboardPage {...dashboard} /> },
+                ...(isTablet
+                  ? [{ page: 'settle' as const, content: <>{settle}{profile}</> }]
+                  : [
+                      { page: 'settle' as const, content: settle },
+                      { page: 'profile' as const, content: profile },
+                    ]),
+              ]}
+            />
+            <TabBar active={page} onChange={setPage} onBack={goBack} tabCount={isTablet ? 2 : 3} />
+          </>
+        )}
       </div>
 
       <AddExpenseSheet

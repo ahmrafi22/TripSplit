@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Page, Expense, Member } from '@/lib/types';
 import { seedTrip, seedMembers, seedExpenses } from '@/lib/data';
 import { createClient } from '@/backend/lib/supabase/client';
 import TopBar from '@/components/TopBar';
 import TabBar from '@/components/TabBar';
+import TabPages from '@/components/TabPages';
 import DashboardPage from '@/components/DashboardPage';
 import SettlePage from '@/components/SettlePage';
 import ProfilePage from '@/components/ProfilePage';
@@ -26,7 +26,6 @@ export default function AppPage() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState<Page>('dashboard');
-  const [direction, setDirection] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [trip] = useState(() => seedTrip());
@@ -71,15 +70,6 @@ export default function AppPage() {
     setSheetOpen(true);
   }, []);
 
-  const pageOrder: Page[] = useMemo(() => ['dashboard', 'settle', 'profile'], []);
-
-  const handlePageChange = useCallback((newPage: Page) => {
-    const oldIdx = pageOrder.indexOf(page);
-    const newIdx = pageOrder.indexOf(newPage);
-    setDirection(newIdx > oldIdx ? 1 : -1);
-    setPage(newPage);
-  }, [page, pageOrder]);
-
   const handleSheetClose = useCallback(() => {
     setSheetOpen(false);
     setEditingExpense(null);
@@ -89,7 +79,7 @@ export default function AppPage() {
     return (
       <div className="frame">
         <div className="app">
-          <div className="auth-loading"><RandomLetterSwap label="Loading…" fontSize={28} /></div>
+          <div className="auth-loading"><RandomLetterSwap label="Loading…" /></div>
         </div>
       </div>
     );
@@ -100,22 +90,12 @@ export default function AppPage() {
       <div className="app">
         <TopBar avatarUrl={user?.avatar_url} userName={user?.name} />
 
-        <div className="scroll" style={{ overflowX: 'hidden' }}>
-          <AnimatePresence mode="popLayout" custom={direction}>
-            <motion.div
-              key={page}
-              custom={direction}
-              variants={{
-                enter: (dir: number) => ({ x: dir > 0 ? '30%' : '-30%', opacity: 0 }),
-                center: { x: 0, opacity: 1 },
-                exit: (dir: number) => ({ x: dir > 0 ? '-30%' : '30%', opacity: 0 }),
-              }}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.2, ease: 'easeInOut' }}
-            >
-              {page === 'dashboard' ? (
+        <TabPages
+          active={page}
+          pages={[
+            {
+              page: 'dashboard',
+              content: (
                 <DashboardPage
                   tripName={trip.name}
                   members={members}
@@ -124,20 +104,23 @@ export default function AppPage() {
                   onEditExpense={handleEditExpense}
                   onDeleteExpense={handleDeleteExpense}
                 />
-              ) : page === 'settle' ? (
-                <SettlePage members={members} expenses={expenses} />
-              ) : (
+              ),
+            },
+            { page: 'settle', content: <SettlePage members={members} expenses={expenses} /> },
+            {
+              page: 'profile',
+              content: (
                 <ProfilePage
                   expenses={expenses}
                   user={user!}
                   onAvatarChange={(url) => setUser((u) => u ? { ...u, avatar_url: url } : u)}
                 />
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+              ),
+            },
+          ]}
+        />
 
-        <TabBar active={page} onChange={handlePageChange} />
+        <TabBar active={page} onChange={setPage} />
       </div>
 
       <AddExpenseSheet
