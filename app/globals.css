@@ -2054,6 +2054,147 @@ input:focus {
   font-weight: 500;
 }
 
+/* ================= SYNC STATUS ================= */
+.sync-row,
+.trip-ended {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 16px 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #CFE3DF;
+  font-size: 12.5px;
+  line-height: 1.4;
+  animation: riseIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sync-row > svg,
+.trip-ended > svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.sync-row > span,
+.trip-ended > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.sync-row a {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.sync-row button {
+  display: flex;
+  padding: 8px;
+  margin: -8px -6px -8px 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sync-row--problem,
+.trip-ended {
+  background: rgba(255, 170, 107, 0.16);
+  color: #FFD9BF;
+}
+
+.sync-notice {
+  display: block;
+}
+
+.trip-ended button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.layout-desktop .sync-row,
+.layout-desktop .trip-ended {
+  margin-inline: 24px;
+}
+
+.exp-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 8px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #9A5B12;
+}
+
+/* Online, a change is through before this shows up */
+.exp-flag--waiting {
+  color: var(--ink-soft);
+  animation: flagIn 0.2s 1.2s both;
+}
+
+.exp-flag--refused {
+  color: #C22F4C;
+}
+
+@keyframes flagIn {
+  from { opacity: 0; }
+}
+
+.exp-note {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #FBEFD9;
+  color: #6B4310;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.exp-note--refused {
+  background: var(--rose-soft);
+  color: #8E1F37;
+}
+
+.exp-note button {
+  display: block;
+  margin-top: 4px;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.settle-notice {
+  margin: 0 16px 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 170, 107, 0.16);
+  color: #FFD9BF;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.layout-desktop .settle-notice {
+  margin-inline: 0;
+}
+
+.trip-card-meta--ended {
+  color: #FFB99A;
+}
+
 /* ================= INSTALL CARD ================= */
 .install-card {
   display: flex;
