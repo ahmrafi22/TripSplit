@@ -494,11 +494,24 @@ summary {
 
 /* ================= TOP BAR ================= */
 .topbar {
+  position: relative;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 22px 20px 10px;
-  color: #EAF3F1;
+  gap: 12px;
+  padding: 18px var(--gutter) 10px;
+  color: var(--on-dark);
+}
+
+/* Content fades out under the bar instead of being cut off */
+.topbar::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 10px;
+  background: linear-gradient(var(--bg-1), rgba(15, 51, 48, 0));
+  pointer-events: none;
 }
 
 .brand {
@@ -512,66 +525,72 @@ summary {
   height: 30px;
   flex-shrink: 0;
   border-radius: 7px;
-  box-shadow: 0 4px 10px -2px rgba(255, 107, 74, 0.6);
 }
 
 .brand-name {
-  font-family: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
+  font-family: var(--display);
   font-weight: 700;
   font-size: 16.5px;
   letter-spacing: -0.02em;
 }
 
-.topbar-update {
-  font-size: 11px;
-  color: #6B8A84;
-  font-weight: 500;
-}
-
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
+}
+
+.topbar-update {
+  overflow: hidden;
+  color: var(--on-dark-3);
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-avatar,
+.topbar-avatar-img {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
 }
 
 .topbar-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
+  background: var(--coral);
   color: #fff;
-  flex-shrink: 0;
+  font: 700 11.5px var(--display);
 }
 
 .topbar-avatar-img {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
   object-fit: cover;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  flex-shrink: 0;
 }
 
 .icon-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #CFE3DF;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--on-dark-2);
   cursor: pointer;
+  transition: background-color 0.15s, transform 0.15s var(--ease);
 }
 
 .icon-btn:active {
-  transform: scale(0.92);
+  transform: scale(0.94);
+}
+
+@media (hover: hover) {
+  .icon-btn:hover { background: var(--surface-2); }
 }
 
 /* ================= SCROLL AREA ================= */

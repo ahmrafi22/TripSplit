@@ -1,28 +1,27 @@
 'use client';
 
-import { useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { FiArrowLeft } from 'react-icons/fi';
-import { initials } from '@/lib/helpers';
+import { initials, relTime } from '@/lib/helpers';
+import { useMinute } from '@/lib/useMinute';
 import Logo from './Logo';
 
 interface TopBarProps {
   lastUpdate?: number;
   avatarUrl?: string | null;
   userName?: string;
+  /** Background of the initials when there is no photo */
+  color?: string;
   onBack?: () => void;
+  /** Extra buttons at the end */
+  children?: ReactNode;
 }
 
-export default function TopBar({ lastUpdate, avatarUrl, userName, onBack }: TopBarProps) {
-  const formatted = useMemo(() => {
-    if (!lastUpdate) return null;
-    const d = new Date(lastUpdate);
-    const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-    return `${date} ${time}`;
-  }, [lastUpdate]);
+export default function TopBar({ lastUpdate, avatarUrl, userName, color, onBack, children }: TopBarProps) {
+  useMinute();
 
   return (
-    <div className="topbar">
+    <header className="topbar">
       <div className="brand">
         {onBack && (
           <button className="icon-btn" onClick={onBack} aria-label="Back to your trips" title="Back to your trips">
@@ -33,13 +32,18 @@ export default function TopBar({ lastUpdate, avatarUrl, userName, onBack }: TopB
         <div className="brand-name">TripSplit</div>
       </div>
       <div className="topbar-right">
-        {formatted && <div className="topbar-update">Updated {formatted}</div>}
+        {lastUpdate !== undefined && (
+          <div className="topbar-update" title={new Date(lastUpdate).toLocaleString('en-US')}>
+            Updated {relTime(lastUpdate).toLowerCase()}
+          </div>
+        )}
         {avatarUrl ? (
-          <img src={avatarUrl} alt="You" className="topbar-avatar-img" />
+          <img src={avatarUrl} alt="You" width={32} height={32} className="topbar-avatar-img" />
         ) : userName ? (
-          <div className="topbar-avatar">{initials(userName)}</div>
+          <div className="topbar-avatar" style={{ background: color }} title={userName}>{initials(userName)}</div>
         ) : null}
+        {children}
       </div>
-    </div>
+    </header>
   );
 }
