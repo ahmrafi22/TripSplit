@@ -7,7 +7,9 @@ import { Page, Expense } from '@/lib/types';
 import { ask } from '@/lib/dialog';
 import { going, useEntrance } from '@/lib/entrance';
 import { relTime, withDistinctColors } from '@/lib/helpers';
+import { typeOf } from '@/lib/tripTypes';
 import { useBreakpoint } from '@/lib/useBreakpoint';
+import { TripTypeProvider } from '@/lib/useTripType';
 import { useDoubles } from '@/lib/doubles';
 import { setAccount, useOffline } from '@/lib/offline/store';
 import { useTrip } from '@/lib/offline/useTrip';
@@ -167,53 +169,55 @@ export default function TripDetailPage() {
     <ProfilePage expenses={expenses} members={patchedMembers} user={user} onAvatarChange={handleAvatarChange} />
   );
   return (
-    <div className={frameClass}>
-      <meta name="theme-color" content="#0F3330" />
-      {/* Nothing behind the open sheet can be reached with the keyboard */}
-      <div className="app" data-enter={entrance} inert={sheetOpen}>
-        <TopBar
-          lastUpdate={isDesktop ? latestUpdate : undefined}
-          avatarUrl={user.avatar_url}
-          userName={user.name}
-          color={patchedMembers.find((m) => m.user_id === user.id)?.color}
-          onBack={goBack}
-          compact={!isDesktop}
-          title={isDesktop ? undefined : trip.name}
-          titleVisible={page !== 'dashboard' || scrolled.dashboard}
-          onAvatar={isDesktop || isTablet ? undefined : () => setPage('profile')}
-        />
-        {status}
-        {isDesktop ? (
-          // Everything visible at once, each side scrolls by itself
-          <DesktopTripView {...dashboard} settleNotice={settleNotice} user={user} onAvatarChange={handleAvatarChange} />
-        ) : (
-          <>
-            <TabPages
-              active={page}
-              onScrolled={onScrolled}
-              pages={[
-                { page: 'dashboard', content: <DashboardPage {...dashboard} showUpdated /> },
-                ...(isTablet
-                  ? [{ page: 'settle' as const, content: <>{settle}{profile}</> }]
-                  : [
-                      { page: 'settle' as const, content: settle },
-                      { page: 'profile' as const, content: profile },
-                    ]),
-              ]}
-            />
-            <TabBar active={page} onChange={setPage} onAdd={handleAdd} tabCount={isTablet ? 2 : 3} />
-          </>
-        )}
-      </div>
+    <TripTypeProvider value={typeOf(trip)}>
+      <div className={frameClass}>
+        <meta name="theme-color" content="#0F3330" />
+        {/* Nothing behind the open sheet can be reached with the keyboard */}
+        <div className="app" data-enter={entrance} inert={sheetOpen}>
+          <TopBar
+            lastUpdate={isDesktop ? latestUpdate : undefined}
+            avatarUrl={user.avatar_url}
+            userName={user.name}
+            color={patchedMembers.find((m) => m.user_id === user.id)?.color}
+            onBack={goBack}
+            compact={!isDesktop}
+            title={isDesktop ? undefined : trip.name}
+            titleVisible={page !== 'dashboard' || scrolled.dashboard}
+            onAvatar={isDesktop || isTablet ? undefined : () => setPage('profile')}
+          />
+          {status}
+          {isDesktop ? (
+            // Everything visible at once, each side scrolls by itself
+            <DesktopTripView {...dashboard} settleNotice={settleNotice} user={user} onAvatarChange={handleAvatarChange} />
+          ) : (
+            <>
+              <TabPages
+                active={page}
+                onScrolled={onScrolled}
+                pages={[
+                  { page: 'dashboard', content: <DashboardPage {...dashboard} showUpdated /> },
+                  ...(isTablet
+                    ? [{ page: 'settle' as const, content: <>{settle}{profile}</> }]
+                    : [
+                        { page: 'settle' as const, content: settle },
+                        { page: 'profile' as const, content: profile },
+                      ]),
+                ]}
+              />
+              <TabBar active={page} onChange={setPage} onAdd={handleAdd} tabCount={isTablet ? 2 : 3} />
+            </>
+          )}
+        </div>
 
-      <AddExpenseSheet
-        open={sheetOpen}
-        members={patchedMembers}
-        onClose={handleSheetClose}
-        onSubmit={handleSubmit}
-        editingExpense={editingExpense}
-        userId={user.id}
-      />
-    </div>
+        <AddExpenseSheet
+          open={sheetOpen}
+          members={patchedMembers}
+          onClose={handleSheetClose}
+          onSubmit={handleSubmit}
+          editingExpense={editingExpense}
+          userId={user.id}
+        />
+      </div>
+    </TripTypeProvider>
   );
 }
