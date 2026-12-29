@@ -567,12 +567,19 @@ summary {
 .topbar {
   position: relative;
   z-index: 20;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  padding: 18px var(--gutter) 10px;
+  flex-shrink: 0;
+  min-height: 56px;
+  padding: 6px var(--gutter);
   color: var(--on-dark);
+}
+
+/* Both sides equally wide, so the title is really in the middle */
+.topbar--titled {
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
 }
 
 /* Content fades out under the bar instead of being cut off */
@@ -580,9 +587,45 @@ summary {
   content: '';
   position: absolute;
   inset: 100% 0 auto;
-  height: 10px;
+  height: 8px;
   background: linear-gradient(var(--bg-1), rgba(15, 51, 48, 0));
   pointer-events: none;
+}
+
+.topbar-title {
+  overflow: hidden;
+  font: 600 17px/1.3 var(--ui);
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.3s var(--glide);
+}
+
+.topbar-title[data-visible] {
+  opacity: 1;
+  transform: none;
+}
+
+.nav-back {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  margin-left: -8px;
+  padding: 0 8px 0 0;
+  border: none;
+  background: none;
+  color: #FF9A80;
+  font: 400 17px var(--ui);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.nav-back:active,
+.topbar-face:active {
+  opacity: 0.5;
 }
 
 .brand {
@@ -592,22 +635,23 @@ summary {
 }
 
 .brand-mark {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
-  border-radius: 7px;
+  border-radius: 7.5px;
 }
 
 .brand-name {
   font-family: var(--display);
   font-weight: 700;
-  font-size: 16.5px;
+  font-size: 17px;
   letter-spacing: -0.02em;
 }
 
 .topbar-right {
   display: flex;
   align-items: center;
+  justify-self: end;
   gap: 10px;
   min-width: 0;
 }
@@ -615,16 +659,24 @@ summary {
 .topbar-update {
   overflow: hidden;
   color: var(--on-dark-3);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.topbar-face {
+  display: flex;
+  padding: 5px;
+  margin: -5px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
 .topbar-avatar,
 .topbar-avatar-img {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   border-radius: 50%;
 }
@@ -635,7 +687,7 @@ summary {
   justify-content: center;
   background: var(--coral);
   color: #fff;
-  font: 700 11.5px var(--display);
+  font: 600 13px var(--ui);
 }
 
 .topbar-avatar-img {
@@ -648,20 +700,20 @@ summary {
   justify-content: center;
   width: 40px;
   height: 40px;
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--on-dark-2);
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--on-dark);
   cursor: pointer;
-  transition: background-color 0.15s, transform 0.15s var(--ease);
+  transition: background-color 0.15s, opacity 0.15s;
 }
 
 .icon-btn:active {
-  transform: scale(0.94);
+  opacity: 0.5;
 }
 
 @media (hover: hover) {
-  .icon-btn:hover { background: var(--surface-2); }
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.16); }
 }
 
 /* ================= SCROLL AREA ================= */
