@@ -1596,9 +1596,8 @@ summary {
 .cat-breakdown-wrap {
   margin: 4px var(--gutter) 0;
   padding: 18px 16px;
-  border: 1px solid var(--hairline);
-  border-radius: 22px;
-  background: var(--surface);
+  border-radius: 24px;
+  background: var(--surface-2);
 }
 
 .panel-head {
@@ -1608,12 +1607,12 @@ summary {
   gap: 12px;
   margin-bottom: 12px;
   color: var(--on-dark);
-  font: 700 15px var(--display);
+  font: 700 15px var(--ui);
   letter-spacing: -0.01em;
 }
 
 .panel-head span {
-  font: 700 14px var(--mono);
+  font: 700 14px var(--ui);
 }
 
 /* One grid for all rows, so amounts line up whatever their length */
@@ -1634,7 +1633,7 @@ summary {
 .settle-colheads {
   padding-bottom: 6px;
   color: var(--on-dark-3);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .settle-colheads .ch-name {
@@ -1647,8 +1646,21 @@ summary {
 }
 
 .settle-row {
-  min-height: 50px;
-  border-top: 1px solid var(--hairline);
+  position: relative;
+  min-height: 54px;
+}
+
+/* The line starts at the name, not at the face */
+.settle-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 -16px auto 44px;
+  height: 0.5px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.settle-total::before {
+  left: 0;
 }
 
 .s-name {
@@ -1662,13 +1674,13 @@ summary {
 
 .s-name small {
   color: var(--on-dark-3);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 
 .s-paid,
 .s-bal {
-  font: 500 13.5px var(--mono);
+  font: 500 13.5px var(--ui);
   letter-spacing: -0.02em;
   text-align: right;
   white-space: nowrap;
@@ -1725,7 +1737,7 @@ summary {
   align-items: center;
   gap: 12px;
   padding: 14px 20px;
-  border-radius: 18px;
+  border-radius: 22px;
   background: var(--paper);
   color: var(--ink);
 }
@@ -1774,7 +1786,7 @@ summary {
 
 .settle-amt {
   color: #C93F1F;
-  font: 700 15.5px var(--mono);
+  font: 700 15.5px var(--ui);
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
@@ -1824,13 +1836,13 @@ summary {
 
 .cat-bar-top small {
   color: var(--on-dark-3);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 
 .cat-bar-amount {
   margin-left: auto;
-  font: 600 13.5px var(--mono);
+  font: 600 13.5px var(--ui);
   letter-spacing: -0.02em;
 }
 
