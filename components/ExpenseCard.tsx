@@ -8,6 +8,7 @@ import { money, relTime } from '@/lib/helpers';
 import { useMinute } from '@/lib/useMinute';
 import { MiniAvatar } from './Avatar';
 import CategoryIcon from './CategoryIcon';
+import SwipeRow from './SwipeRow';
 
 interface ExpenseCardProps {
   expense: Expense;
@@ -28,7 +29,7 @@ function ExpenseCard({ expense, members, expanded = false, onToggle, ...details 
   const [showDetails, setShowDetails] = useState(expanded);
   if (expanded && !showDetails) setShowDetails(true);
 
-  const { userId, double } = details;
+  const { userId, double, onEdit, onDelete } = details;
   const cat = CATEGORIES[expense.category] || CATEGORIES.fun;
   const payers = expense.payers.flatMap((p) => {
     const member = members.find((m) => m.id === p.id);
@@ -36,42 +37,61 @@ function ExpenseCard({ expense, members, expanded = false, onToggle, ...details 
   });
   const isOwner = !userId || expense.created_by === userId;
 
+  const summary = (
+    <button className="exp-card-main" onClick={() => onToggle?.(expense.id)} aria-expanded={expanded}>
+      <span className="exp-dot" style={{ background: cat.color }}>
+        <CategoryIcon category={expense.category} size={18} />
+      </span>
+      <span className="exp-body">
+        <span className="exp-top">
+          <span className="exp-title">
+            {expense.title}
+            {isOwner && <span className="you-dot" title="Added by you" />}
+          </span>
+          <span className="exp-amount">{money(expense.amount)}</span>
+        </span>
+        <span className="exp-meta">
+          <span>{cat.label}</span>
+          <span className="meta-sep" />
+          <span className="mini-avatars">
+            {payers.map((p) => (
+              <MiniAvatar key={p.member.id} member={p.member} />
+            ))}
+          </span>
+          <span className="exp-payers">{payers.map((p) => p.member.name).join(', ')}</span>
+          <span className="exp-time-inline">{relTime(expense.ts)}</span>
+        </span>
+        {expense.sync === 'waiting' && (
+          <span className="exp-flag exp-flag--waiting"><FiClock size={12} /> Not synced yet</span>
+        )}
+        {expense.sync === 'refused' && (
+          <span className="exp-flag exp-flag--refused"><FiAlertCircle size={12} /> Couldn’t sync</span>
+        )}
+        {double && (
+          <span className="exp-flag"><FiCopy size={12} /> Possible duplicate</span>
+        )}
+      </span>
+    </button>
+  );
+
   return (
     <div className={`exp-card${expanded ? ' exp-card--expanded' : ''}`}>
-      <button className="exp-card-main" onClick={() => onToggle?.(expense.id)} aria-expanded={expanded}>
-        <span className="exp-dot" style={{ background: cat.color }}>
-          <CategoryIcon category={expense.category} size={18} />
-        </span>
-        <span className="exp-body">
-          <span className="exp-top">
-            <span className="exp-title">
-              {expense.title}
-              {isOwner && <span className="you-dot" title="Added by you" />}
-            </span>
-            <span className="exp-amount">{money(expense.amount)}</span>
-          </span>
-          <span className="exp-meta">
-            <span>{cat.label}</span>
-            <span className="meta-sep" />
-            <span className="mini-avatars">
-              {payers.map((p) => (
-                <MiniAvatar key={p.member.id} member={p.member} />
-              ))}
-            </span>
-            <span className="exp-payers">{payers.map((p) => p.member.name).join(', ')}</span>
-            <span className="exp-time-inline">{relTime(expense.ts)}</span>
-          </span>
-          {expense.sync === 'waiting' && (
-            <span className="exp-flag exp-flag--waiting"><FiClock size={12} /> Not synced yet</span>
+      {isOwner && onEdit && onDelete ? (
+        <SwipeRow
+          actions={(
+            <>
+              <button className="swipe-btn" onClick={() => onEdit(expense)} aria-label={`Edit ${expense.title}`}>
+                <FiEdit2 size={18} />
+              </button>
+              <button className="swipe-btn swipe-btn--delete" onClick={() => onDelete(expense)} aria-label={`Delete ${expense.title}`}>
+                <FiTrash2 size={18} />
+              </button>
+            </>
           )}
-          {expense.sync === 'refused' && (
-            <span className="exp-flag exp-flag--refused"><FiAlertCircle size={12} /> Couldn’t sync</span>
-          )}
-          {double && (
-            <span className="exp-flag"><FiCopy size={12} /> Possible duplicate</span>
-          )}
-        </span>
-      </button>
+        >
+          {summary}
+        </SwipeRow>
+      ) : summary}
 
       <div className="exp-more" onTransitionEnd={() => { if (!expanded) setShowDetails(false); }}>
         <div>
