@@ -137,58 +137,118 @@ summary {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 48px;
-  padding: 0 20px;
+  min-height: 50px;
+  padding: 0 22px;
   border: none;
-  border-radius: 14px;
+  border-radius: 100px;
   background: var(--coral-fill);
-  box-shadow: var(--shadow-fab);
   color: #fff;
-  font: 700 15px/1.2 var(--font-inter), 'Inter', sans-serif;
+  font: 600 17px/1.2 var(--ui);
+  letter-spacing: -0.01em;
   cursor: pointer;
-  transition: transform 0.15s var(--ease), filter 0.15s, background-color 0.15s, opacity 0.15s;
+  transition: transform 0.25s var(--glide), opacity 0.15s, filter 0.15s, background-color 0.15s;
 }
 
 .btn:active:not(:disabled) {
   transform: scale(0.97);
+  opacity: 0.82;
 }
 
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .btn--quiet {
-  border: 1px solid var(--hairline);
-  background: var(--surface-2);
-  box-shadow: none;
+  background: rgba(255, 255, 255, 0.13);
   color: var(--on-dark);
-  font-weight: 600;
 }
 
 .btn--danger {
-  border: 1px solid rgba(255, 138, 128, 0.28);
-  background: rgba(255, 107, 107, 0.08);
-  box-shadow: none;
-  color: #FF9A8F;
-  font-weight: 600;
+  background: rgba(255, 105, 97, 0.14);
+  color: #FF9A92;
 }
 
 .btn--small {
   min-height: 40px;
-  padding: 0 16px;
-  border-radius: 12px;
-  font-size: 13.5px;
+  padding: 0 18px;
+  font-size: 15px;
 }
 
 .btn--wide {
   width: 100%;
 }
 
+/* Words that act, as in a navigation bar */
+.text-btn {
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: #FF9A80;
+  font: 500 17px var(--ui);
+  cursor: pointer;
+}
+
+.text-btn:active {
+  opacity: 0.5;
+}
+
 @media (hover: hover) {
   .btn:hover:not(:disabled) { filter: brightness(1.08); }
-  .btn--quiet:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); }
-  .btn--danger:hover:not(:disabled) { background: rgba(255, 107, 107, 0.15); }
+  .btn--quiet:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
+  .btn--danger:hover:not(:disabled) { background: rgba(255, 105, 97, 0.2); }
+}
+
+/* ================= GROUPED LISTS ================= */
+/* Rows in one rounded block, with lines that start where the text does */
+.group {
+  margin: 0 var(--gutter) 20px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--surface-2);
+}
+
+.group-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 16px;
+  border: none;
+  background: none;
+  color: var(--on-dark);
+  font: 400 17px var(--ui);
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.group-row:active {
+  background: rgba(255, 255, 255, 0.1);
+  transition: none;
+}
+
+.group-row--danger {
+  justify-content: center;
+  color: #FF9A92;
+}
+
+.group-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #fff;
+}
+
+.group-chevron {
+  margin-left: auto;
+  color: var(--on-dark-3);
 }
 
 /* ================= FRAME ================= */
