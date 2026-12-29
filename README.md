@@ -17,6 +17,7 @@ Split group trip expenses, track spending, and settle debts — all in one place
 ## Features
 
 - **Create & join trips** — 4-character invite codes
+- **Trip types** — sea, hills, mountain, haor, forest, tea garden, heritage, village or city; expense ideas and category names match the trip
 - **Track expenses** — title, amount, category, split between members
 - **Live timeline** — expenses grouped by day, real-time updates
 - **Auto settlements** — optimized pay-who-owes-what plan
