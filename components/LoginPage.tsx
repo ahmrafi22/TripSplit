@@ -120,37 +120,35 @@ export default function LoginPage({
         </div>
 
         <form className="lp-login-form" onSubmit={handleSubmit}>
-          {mode === 'signup' && (
+          <div className="lp-group">
+            {mode === 'signup' && (
+              <div className="lp-field">
+                <label htmlFor="name">Name</label>
+                <input
+                  id="name"
+                  type="text"
+                  placeholder="Your name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                />
+              </div>
+            )}
             <div className="lp-field">
-              <label htmlFor="name">Name</label>
+              <label htmlFor="email">Email</label>
               <input
-                id="name"
+                id="email"
                 type="text"
-                placeholder="Your name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoComplete="name"
+                inputMode="email"
+                autoCapitalize="none"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
               />
             </div>
-          )}
-
-          <div className="lp-field">
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="text"
-              inputMode="email"
-              autoCapitalize="none"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-            />
-          </div>
-
-          <div className="lp-field">
-            <label htmlFor="password">Password</label>
-            <div className="lp-password">
+            <div className="lp-field">
+              <label htmlFor="password">Password</label>
               <input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
