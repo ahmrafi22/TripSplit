@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { FiWifiOff } from 'react-icons/fi';
 import { Page, Expense } from '@/lib/types';
 import { ask } from '@/lib/dialog';
+import { going, useEntrance } from '@/lib/entrance';
 import { relTime, withDistinctColors } from '@/lib/helpers';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useDoubles } from '@/lib/doubles';
@@ -12,7 +13,7 @@ import { setAccount, useOffline } from '@/lib/offline/store';
 import { useTrip } from '@/lib/offline/useTrip';
 import TopBar from '@/components/TopBar';
 import TabBar from '@/components/TabBar';
-import TabPages from '@/components/TabPages';
+import TabPages, { useScrolledTabs } from '@/components/TabPages';
 import DashboardPage from '@/components/DashboardPage';
 import SettlePage from '@/components/SettlePage';
 import ProfilePage from '@/components/ProfilePage';
@@ -35,6 +36,8 @@ export default function TripDetailPage() {
   } = useTrip(tripId);
   const { doubles, keepBoth } = useDoubles(expenses);
 
+  const entrance = useEntrance();
+  const { scrolled, onScrolled } = useScrolledTabs();
   const [selectedPage, setPage] = useState<Page>('dashboard');
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
@@ -110,12 +113,17 @@ export default function TripDetailPage() {
 
   const frameClass = isDesktop ? 'frame layout-desktop' : isTablet ? 'frame layout-tablet' : 'frame';
 
+  const goBack = () => {
+    going('pop');
+    router.push('/trips');
+  };
+
   // The trip was never opened on this device, so there is nothing to show offline
   if (unavailable) {
     return (
       <div className={frameClass}>
-        <div className="app">
-          <TopBar onBack={() => router.push('/trips')} />
+        <div className="app" data-enter={entrance}>
+          <TopBar compact={!isDesktop} onBack={goBack} />
           <EmptyState
             title="This trip isn’t saved here yet"
             subtitle="Open it once while you’re online. After that it works offline too."
@@ -129,7 +137,7 @@ export default function TripDetailPage() {
   if (!trip || !user) {
     return (
       <div className={frameClass}>
-        <div className="app">
+        <div className="app" data-enter={entrance}>
           <div className="auth-loading"><RandomLetterSwap label="Loading..." /></div>
         </div>
       </div>
@@ -158,19 +166,21 @@ export default function TripDetailPage() {
   const profile = (
     <ProfilePage expenses={expenses} members={patchedMembers} user={user} onAvatarChange={handleAvatarChange} />
   );
-  const goBack = () => router.push('/trips');
-
   return (
     <div className={frameClass}>
       <meta name="theme-color" content="#0F3330" />
       {/* Nothing behind the open sheet can be reached with the keyboard */}
-      <div className="app" inert={sheetOpen}>
+      <div className="app" data-enter={entrance} inert={sheetOpen}>
         <TopBar
-          lastUpdate={latestUpdate}
+          lastUpdate={isDesktop ? latestUpdate : undefined}
           avatarUrl={user.avatar_url}
           userName={user.name}
           color={patchedMembers.find((m) => m.user_id === user.id)?.color}
-          onBack={isDesktop ? goBack : undefined}
+          onBack={goBack}
+          compact={!isDesktop}
+          title={isDesktop ? undefined : trip.name}
+          titleVisible={page !== 'dashboard' || scrolled.dashboard}
+          onAvatar={isDesktop || isTablet ? undefined : () => setPage('profile')}
         />
         {status}
         {isDesktop ? (
@@ -180,8 +190,9 @@ export default function TripDetailPage() {
           <>
             <TabPages
               active={page}
+              onScrolled={onScrolled}
               pages={[
-                { page: 'dashboard', content: <DashboardPage {...dashboard} /> },
+                { page: 'dashboard', content: <DashboardPage {...dashboard} showUpdated /> },
                 ...(isTablet
                   ? [{ page: 'settle' as const, content: <>{settle}{profile}</> }]
                   : [
@@ -190,7 +201,7 @@ export default function TripDetailPage() {
                     ]),
               ]}
             />
-            <TabBar active={page} onChange={setPage} onBack={goBack} tabCount={isTablet ? 2 : 3} />
+            <TabBar active={page} onChange={setPage} onAdd={handleAdd} tabCount={isTablet ? 2 : 3} />
           </>
         )}
       </div>

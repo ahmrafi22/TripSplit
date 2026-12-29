@@ -57,7 +57,7 @@ export default function PhoneApp({ expenses, onChange, initialPage = 'dashboard'
                     <SettlePage members={demoMembers} expenses={expenses} />
                   )}
                 </div>
-                <TabBar active={page} onChange={setPage} tabCount={2} />
+                <TabBar active={page} onChange={setPage} onAdd={() => setSheetOpen(true)} tabCount={2} />
               </div>
               {onChange && (
                 <AddExpenseSheet

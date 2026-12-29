@@ -120,7 +120,7 @@ export default function AppPage() {
           ]}
         />
 
-        <TabBar active={page} onChange={setPage} />
+        <TabBar active={page} onChange={setPage} onAdd={() => setSheetOpen(true)} />
       </div>
 
       <AddExpenseSheet
