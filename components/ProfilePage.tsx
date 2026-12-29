@@ -2,7 +2,7 @@
 
 import { memo, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { FiCamera, FiLoader, FiLogOut } from 'react-icons/fi';
+import { FiCamera, FiChevronRight, FiLoader } from 'react-icons/fi';
 import { Expense, Member } from '@/lib/types';
 import { logout } from '@/lib/account';
 import { avatarColor, balances, initials, money } from '@/lib/helpers';
@@ -78,15 +78,15 @@ function ProfilePage({ expenses, members, user, onAvatarChange }: ProfilePagePro
 
       <input {...photo.inputProps} />
 
-      <div className="profile-buttons">
-        <button className="btn btn--quiet" onClick={photo.choose} disabled={photo.uploading}>
-          <FiCamera size={17} />
+      <div className="group">
+        <button className="group-row" onClick={photo.choose} disabled={photo.uploading}>
+          <span className="group-icon" style={{ background: 'var(--transport-c)' }}><FiCamera size={16} /></span>
           {photo.uploading ? 'Uploading…' : user.avatar_url ? 'Change Photo' : 'Upload Photo'}
+          <FiChevronRight size={18} className="group-chevron" />
         </button>
-        <button className="btn btn--danger" onClick={handleLogout}>
-          <FiLogOut size={17} />
-          Log Out
-        </button>
+      </div>
+      <div className="group">
+        <button className="group-row group-row--danger" onClick={handleLogout}>Log Out</button>
       </div>
 
       {lastUpdate && (

@@ -1479,7 +1479,7 @@ summary {
 
 /* ================= PROFILE PAGE ================= */
 .profile-page {
-  padding: 12px var(--gutter) 8px;
+  padding: 12px 0 8px;
 }
 
 .profile-header {
@@ -1503,7 +1503,7 @@ summary {
   border-radius: 50%;
   background: var(--coral);
   color: #fff;
-  font: 700 28px var(--display);
+  font: 700 28px var(--ui);
 }
 
 .profile-avatar-img {
@@ -1531,7 +1531,7 @@ summary {
 .profile-name {
   margin: 0;
   color: var(--on-dark);
-  font: 700 21px var(--display);
+  font: 700 21px var(--ui);
   letter-spacing: -0.02em;
 }
 
@@ -1545,23 +1545,22 @@ summary {
 .profile-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  margin-bottom: 24px;
+  margin: 0 var(--gutter) 20px;
   padding: 16px 4px;
-  border: 1px solid var(--hairline);
-  border-radius: 20px;
-  background: var(--surface);
+  border-radius: 24px;
+  background: var(--surface-2);
   text-align: center;
 }
 
 .profile-stats dt {
   color: var(--on-dark-3);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .profile-stats dd {
   margin: 4px 0 0;
   color: var(--on-dark);
-  font: 700 16px var(--mono);
+  font: 700 16px var(--ui);
   letter-spacing: -0.02em;
 }
 
@@ -1572,15 +1571,10 @@ summary {
 .profile-stats .pos { color: #4FDDC8; }
 .profile-stats .neg { color: #FF9A80; }
 
-.profile-buttons {
-  display: grid;
-  gap: 10px;
-}
-
 .profile-last-update {
-  padding-top: 20px;
+  padding-top: 4px;
   color: var(--on-dark-3);
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
 }
 
