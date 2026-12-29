@@ -30,7 +30,7 @@ export function ask({ title, text, confirm }: Question): Promise<boolean> {
     body.textContent = text;
     const form = document.createElement('form');
     form.method = 'dialog';
-    if (confirm) form.append(button('Cancel', '', 'btn btn--quiet'), button(confirm, 'yes', 'btn'));
+    if (confirm) form.append(button('Cancel', '', 'btn btn--quiet'), button(confirm, 'yes', 'btn btn--destructive'));
     else form.append(button('OK', '', 'btn'));
 
     dialog.setAttribute('aria-labelledby', heading.id);
