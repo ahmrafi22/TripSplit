@@ -2,13 +2,13 @@ import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { money } from '@/lib/helpers';
 
 // Up to each amount, the slider moves in steps of this size: a cup of tea needs
-// finer steps than a hotel, and an even scale would leave no room for small amounts
+// finer steps than a hotel, and an even scale would leave no room for small amounts.
+// Anything larger is typed.
 const SCALE = [
   { upTo: 500, step: 10 },
   { upTo: 2_000, step: 50 },
   { upTo: 5_000, step: 100 },
-  { upTo: 20_000, step: 500 },
-  { upTo: 50_000, step: 1_000 },
+  { upTo: 10_000, step: 250 },
 ];
 
 const STOPS = [0];
