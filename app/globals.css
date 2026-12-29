@@ -41,9 +41,16 @@
   --shopping-bg: #FFE7F0;
   --fun-c: #1FA99A;
   --fun-bg: #DEFAF4;
+  /* The brand's own letters: the logo and the boarding pass */
   --display: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
-  --mono: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
+  /* Everything else uses the phone's own font on Apple devices */
+  --ui: -apple-system, BlinkMacSystemFont, var(--font-inter), 'Inter', sans-serif;
+  /* Invite codes, where 0 and O must not look the same */
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* How sheets and pages move on an iPhone */
+  --glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --red: #D92D20;
   /* Space between the content and the edge of the screen */
   --gutter: 16px;
 }
@@ -61,7 +68,7 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  font-family: var(--font-inter), 'Inter', sans-serif;
+  font-family: var(--ui);
 }
 
 body {
@@ -2844,4 +2851,22 @@ summary {
 @keyframes letterSwap {
   from, 10% { transform: none; }
   45%, to { transform: translateY(-100%); }
+}
+/* ================= NUMBERS ================= */
+/* Digits of equal width, so amounts line up and don't jump. Last, because `font` resets it. */
+.spent-amount,
+.stat-val,
+.timeline-day span,
+.exp-amount,
+.exp-detail-amount,
+.profile-stats dd,
+.panel-head span,
+.s-paid,
+.s-bal,
+.settle-amt,
+.cat-bar-amount,
+.payer-row input,
+.split-note b,
+.amount-marks {
+  font-variant-numeric: tabular-nums;
 }
