@@ -920,21 +920,25 @@ summary {
 }
 
 .timeline-day {
-  position: relative;
+  position: sticky;
+  top: -8px; /* covers the space above the content */
+  z-index: 5;
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 20px 14px 8px 44px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 20px calc(14px + var(--gutter)) 9px calc(44px + var(--gutter));
+  background: linear-gradient(var(--bg-1) 80%, rgba(15, 51, 48, 0));
   color: var(--on-dark-2);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
 }
 
 .timeline-day::before {
   content: '';
   position: absolute;
-  left: 16px;
-  bottom: 12px;
+  left: calc(16px + var(--gutter));
+  bottom: 14px;
   width: 10px;
   height: 10px;
   border: 2px solid #58807A;
@@ -942,13 +946,24 @@ summary {
   background: var(--bg-1);
 }
 
-.timeline-line + .timeline-day {
-  padding-top: 2px;
+.timeline-line + .timeline-group .timeline-day {
+  padding-top: 8px;
 }
 
 .timeline-day span {
   color: var(--on-dark-3);
-  font: 500 12.5px/1.4 var(--mono);
+  font: 400 15px/1.4 var(--ui);
+}
+
+/* The days stop right below it */
+.desktop-content .timeline-day {
+  top: 74px;
+  margin: 0;
+  padding-inline: 44px 14px;
+}
+
+.desktop-content .timeline-day::before {
+  left: 16px;
 }
 
 /* ================= EXPENSE CARD ================= */
@@ -1215,8 +1230,9 @@ summary {
 }
 
 /* ================= FAB ================= */
+/* Phones and tablets have it in the tab bar */
 .fab-inline {
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -1224,11 +1240,10 @@ summary {
   height: 44px;
   flex-shrink: 0;
   border: none;
-  border-radius: 14px;
+  border-radius: 100px;
   background: var(--coral-fill);
-  box-shadow: var(--shadow-fab);
   color: #fff;
-  font: 700 14px var(--font-inter), 'Inter', sans-serif;
+  font: 600 15px var(--ui);
   cursor: pointer;
   transition: transform 0.15s var(--ease), filter 0.15s;
 }
@@ -1241,19 +1256,9 @@ summary {
   .fab-inline:hover { filter: brightness(1.08); }
 }
 
-/* There is room to say what it does on bigger screens */
-.fab-label {
-  display: none;
-}
-
-.layout-desktop .fab-inline,
-.layout-tablet .fab-inline {
+.layout-desktop .fab-inline {
+  display: flex;
   padding: 0 18px 0 14px;
-}
-
-.layout-desktop .fab-label,
-.layout-tablet .fab-label {
-  display: inline;
 }
 
 /* ================= TAB BAR ================= */
@@ -2244,19 +2249,9 @@ summary {
   padding: 28px var(--gutter) 12px;
 }
 
-/* Keeps "add" within reach however far the list is scrolled */
-.section-head--sticky {
-  position: sticky;
-  top: -8px; /* covers the space above the content */
-  z-index: 10;
-  margin-top: 12px;
-  padding-block: 16px 14px;
-  background: linear-gradient(var(--bg-1) 78%, rgba(15, 51, 48, 0));
-}
-
 .section-title {
   color: var(--on-dark);
-  font: 700 17px var(--display);
+  font: 700 17px var(--ui);
   letter-spacing: -0.02em;
 }
 

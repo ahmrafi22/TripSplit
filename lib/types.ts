@@ -64,17 +64,10 @@ export interface Settlement {
 }
 
 export interface DayGroup {
-  type: 'day';
   label: string;
   total: number;
+  items: Expense[];
 }
-
-export interface ExpenseItem {
-  type: 'expense';
-  data: Expense;
-}
-
-export type TimelineItem = DayGroup | ExpenseItem;
 
 export interface DBUser {
   id: string;

@@ -1,5 +1,5 @@
 import { AV_COLORS } from './constants';
-import { Balance, DayGroup, Expense, Member, Settlement, TimelineItem } from './types';
+import { Balance, DayGroup, Expense, Member, Settlement } from './types';
 
 export function money(n: number): string {
   const r = Math.round(n);
@@ -51,17 +51,18 @@ export function dayGroupLabel(ts: number): string {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-export function groupByDay(expenses: Expense[]): TimelineItem[] {
-  const groups: TimelineItem[] = [];
+/** Expenses per day, in the order they come in. */
+export function groupByDay(expenses: Expense[]): DayGroup[] {
+  const groups: DayGroup[] = [];
   let day: DayGroup | undefined;
   for (const e of expenses) {
     const label = dayGroupLabel(e.ts);
     if (label !== day?.label) {
-      day = { type: 'day', label, total: 0 };
+      day = { label, total: 0, items: [] };
       groups.push(day);
     }
     day.total += e.amount;
-    groups.push({ type: 'expense', data: e });
+    day.items.push(e);
   }
   return groups;
 }
