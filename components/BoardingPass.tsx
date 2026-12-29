@@ -6,7 +6,9 @@ import { FiCheck, FiCopy } from 'react-icons/fi';
 import { Member, Expense } from '@/lib/types';
 import { ask } from '@/lib/dialog';
 import { totalSpent } from '@/lib/helpers';
+import { TRIP_TYPES } from '@/lib/tripTypes';
 import { useCopy } from '@/lib/useCopy';
+import { useTripType } from '@/lib/useTripType';
 import Avatar from './Avatar';
 
 const MAX_AVATARS = 6;
@@ -21,6 +23,7 @@ interface BoardingPassProps {
 
 function BoardingPass({ tripName, members, expenses, code }: BoardingPassProps) {
   const { copied, copy } = useCopy();
+  const type = useTripType();
   const spent = totalSpent(expenses);
   const avgExp = members.length > 0 ? Math.round(spent / members.length) : 0;
   const shown = members.length > MAX_AVATARS ? members.slice(0, MAX_AVATARS - 1) : members;
@@ -42,7 +45,7 @@ function BoardingPass({ tripName, members, expenses, code }: BoardingPassProps) 
       <div className="pass">
         <div className="pass-top">
           <div>
-            <div className="eyebrow">Trip to</div>
+            <div className="eyebrow">{type ? `${TRIP_TYPES[type].label} trip to` : 'Trip to'}</div>
             <div className="trip-name">{tripName}</div>
           </div>
           <div className="pass-total">
