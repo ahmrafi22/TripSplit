@@ -1894,10 +1894,10 @@ summary {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(4, 18, 17, 0.62);
+  background: rgba(3, 14, 13, 0.4);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.4s ease;
 }
 
 .sheet-backdrop.open {
@@ -1909,22 +1909,22 @@ summary {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 480px;
-  max-height: 92vh;
-  max-height: 92dvh;
-  border-radius: 26px 26px 0 0;
-  background: var(--paper);
+  max-width: 520px;
+  max-height: 93vh;
+  max-height: 93dvh;
+  border-radius: 34px 34px 0 0;
+  background: #F4F1EA;
   color: var(--ink);
   transform: translateY(100%);
   /* Hidden while closed so its fields can't be reached with Tab */
   visibility: hidden;
-  transition: transform 0.34s var(--ease), visibility 0s 0.34s;
+  transition: transform 0.5s var(--glide), visibility 0s 0.5s;
 }
 
 .sheet-backdrop.open .sheet {
   visibility: visible;
   transform: none;
-  transition: transform 0.34s var(--ease);
+  transition: transform 0.5s var(--glide);
 }
 
 /* Follows the finger while it is being pulled down */
@@ -1942,45 +1942,60 @@ summary {
 .sheet-head {
   position: relative;
   flex-shrink: 0;
-  padding: 20px 20px 12px;
+  padding: 22px 64px 10px;
+  text-align: center;
   touch-action: none;
 }
 
 .sheet-handle {
   position: absolute;
-  top: 8px;
+  top: 6px;
   left: calc(50% - 18px);
   width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(18, 48, 45, 0.2);
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(60, 67, 64, 0.28);
 }
 
 .sheet-title {
-  font: 700 19px/1.3 var(--display);
+  margin: 0;
+  font: 600 17px/1.3 var(--ui);
   letter-spacing: -0.02em;
 }
 
 .close-x {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 11px;
+  right: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: none;
-  border-radius: 50%;
-  background: var(--paper-soft);
-  color: var(--ink);
+  background: none;
+  color: #5B6663;
   cursor: pointer;
+}
+
+.close-x span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(118, 124, 121, 0.18);
+}
+
+.close-x:active {
+  opacity: 0.5;
 }
 
 .sheet-body {
   flex: 1;
   min-height: 0;
-  padding: 0 20px 8px;
+  padding: 0 16px 12px;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -1989,8 +2004,7 @@ summary {
 /* Always in view, so saving never needs scrolling */
 .sheet-foot {
   flex-shrink: 0;
-  padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
+  padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
 }
 
 /* On a computer it opens in the middle, like any other dialog */
@@ -2000,26 +2014,207 @@ summary {
 }
 
 .layout-desktop .sheet {
-  max-width: 560px;
+  max-width: 520px;
   max-height: 100%;
-  border-radius: 26px;
-  transform: translateY(16px) scale(0.98);
+  border-radius: 34px;
+  transform: scale(0.96);
   opacity: 0;
-  transition: transform 0.22s var(--ease), opacity 0.18s, visibility 0s 0.22s;
+  transition: transform 0.3s var(--glide), opacity 0.2s, visibility 0s 0.3s;
 }
 
 .layout-desktop .sheet-backdrop.open .sheet {
   opacity: 1;
   transform: none;
-  transition: transform 0.22s var(--ease), opacity 0.18s;
+  transition: transform 0.3s var(--glide), opacity 0.2s;
 }
 
 .layout-desktop .sheet-handle {
   display: none;
 }
 
+/* ---------- The amount ---------- */
+.amount-field {
+  padding: 10px 0 24px;
+}
+
+.amount-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 0 14px;
+  font: 700 60px/1.1 var(--ui);
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+
+.amount-value.is-long {
+  font-size: 42px;
+}
+
+.amount-value .cur {
+  position: relative;
+  top: -0.13em; /* its letter hangs lower than the digits */
+  color: var(--ink-faint);
+  font-size: 0.62em;
+  font-weight: 600;
+}
+
+.amount-value.is-empty,
+.amount-value.is-empty .cur {
+  color: #A6ADA8;
+}
+
+.amount-digits {
+  position: relative;
+}
+
+/* While typing, the plain text with its cursor; otherwise the rolling digits on top of it */
+.amount-digits input {
+  position: absolute;
+  inset: 0;
+  min-width: 100%;
+  padding: 0;
+  appearance: textfield;
+  border: none;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: inherit;
+  letter-spacing: inherit;
+  caret-color: var(--coral);
+  opacity: 0;
+}
+
+.amount-digits input::placeholder {
+  color: #A6ADA8;
+}
+
+.is-typing .amount-digits input {
+  position: static;
+  display: block;
+  min-width: 0;
+  opacity: 1;
+}
+
+.is-typing .amount-digits number-flow-react {
+  display: none;
+}
+
+.amount-digits number-flow-react {
+  --number-flow-mask-height: 0.12em;
+  --number-flow-mask-width: 0.3em;
+  pointer-events: none;
+}
+
+.sheet input::-webkit-outer-spin-button,
+.sheet input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+/* As tall as the sliders in Control Center, to grab anywhere. HEIGHT in AmountSlider.tsx must match. */
+.amount-slider {
+  --height: 56px;
+  --inset: 5px;
+  /* The middle of the thumb, which stops half a height before each end */
+  --middle: calc(var(--height) / 2 + (100% - var(--height)) * var(--at));
+}
+
+.amount-track {
+  position: relative;
+  height: var(--height);
+  border-radius: calc(var(--height) / 2);
+  background: rgba(118, 124, 121, 0.18);
+  box-shadow: inset 0 1px 3px rgba(18, 48, 45, 0.1);
+  cursor: grab;
+  /* Swiping up or down on it still scrolls the sheet */
+  touch-action: pan-y;
+  transition: transform 0.4s var(--glide);
+}
+
+.amount-track::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--middle) + var(--height) / 2);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #FF8A66, #F0603C);
+  transition: opacity 0.2s;
+}
+
+/* Nothing chosen yet: just the thumb, without a rim of color around it */
+.is-zero .amount-track::before {
+  opacity: 0;
+}
+
+.amount-track::after {
+  content: '';
+  position: absolute;
+  top: var(--inset);
+  left: calc(var(--middle) - var(--height) / 2 + var(--inset));
+  width: calc(var(--height) - 2 * var(--inset));
+  height: calc(var(--height) - 2 * var(--inset));
+  border-radius: calc(var(--height) / 2);
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 3px 8px rgba(0, 0, 0, 0.16), 0 1px 1px rgba(0, 0, 0, 0.1);
+  transition: transform 0.35s var(--glide);
+}
+
+.is-held .amount-track {
+  transform: scale(1.02, 1.07);
+  cursor: grabbing;
+}
+
+.is-held .amount-track::after {
+  transform: scale(1.06, 0.98);
+}
+
+/* Only for the keyboard and screen readers; hands use the track itself */
+.amount-track input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.amount-track:has(input:focus-visible):not(.is-held *) {
+  outline: 3px solid rgba(255, 107, 74, 0.5);
+  outline-offset: 3px;
+}
+
+.amount-marks {
+  position: relative;
+  height: 16px;
+  margin: 8px calc(var(--height) / 2) 0;
+  color: var(--ink-faint);
+  font: 500 12px/16px var(--ui);
+}
+
+.amount-marks span {
+  position: absolute;
+  transform: translateX(-50%);
+  transition: color 0.2s;
+}
+
+.amount-marks .is-passed {
+  color: #B93A1B;
+}
+
+/* ---------- Grouped cells ---------- */
+.cell {
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+}
+
 .field {
-  margin-bottom: 20px;
+  margin-top: 24px;
 }
 
 .field-label {
@@ -2027,202 +2222,69 @@ summary {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
+  margin: 0 16px 8px;
   color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 600;
+  font: 400 15px/1.3 var(--ui);
 }
 
 .field-label button {
-  margin: -10px;
-  padding: 10px;
+  margin: -12px -8px;
+  padding: 12px 8px;
   border: none;
   background: none;
-  color: #B93A1B;
-  font: inherit;
+  color: #C2401F;
+  font: 500 15px var(--ui);
   cursor: pointer;
-}
-
-.optional {
-  color: var(--ink-faint);
-  font-weight: 400;
 }
 
 /* 16px or more: iPhones zoom the page into smaller fields */
-.field input {
+.cell input {
   width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 1.5px solid var(--line-paper);
-  border-radius: 14px;
-  outline: none;
-  background: #fff;
-  color: var(--ink);
-  font: 500 16px var(--font-inter), 'Inter', sans-serif;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-.field input::placeholder {
-  color: #7C8C87;
-}
-
-.field input:focus {
-  border-color: var(--coral);
-  box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.18);
-}
-
-.field input[type='number'] {
+  min-height: 54px;
+  padding: 0 16px;
   appearance: textfield;
-  font-family: var(--mono);
-  font-weight: 700;
-}
-
-.field input::-webkit-outer-spin-button,
-.field input::-webkit-inner-spin-button {
-  appearance: none;
-  margin: 0;
-}
-
-.amount-input-wrap {
-  position: relative;
-}
-
-.amount-input-wrap .cur {
-  position: absolute;
-  top: 50%;
-  left: 14px;
-  transform: translateY(-50%);
-  color: var(--ink-faint);
-  font: 700 15px var(--mono);
-  pointer-events: none;
-}
-
-.amount-input-wrap input {
-  padding-left: 32px;
-}
-
-.amount-input-wrap--big .cur {
-  left: 18px;
-  font-size: 24px;
-}
-
-.amount-input-wrap--big input {
-  min-height: 68px;
-  padding-left: 46px;
-  border-radius: 18px;
-  font-size: 32px;
-  letter-spacing: -0.03em;
-}
-
-/* Looks and moves like the slider on an iPhone */
-.amount-slider {
-  --thumb: 28px;
-  /* The middle of the thumb, which never reaches the very ends of the track */
-  --fill: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
-  --track: linear-gradient(90deg, var(--coral) var(--fill), rgba(18, 48, 45, 0.14) var(--fill));
-  margin-top: 8px;
-}
-
-.amount-slider input[type='range'] {
-  display: block;
-  width: 100%;
-  height: 40px;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  appearance: none;
   border: none;
   outline: none;
   background: none;
-  box-shadow: none;
-  cursor: pointer;
-  /* Swiping up or down on it still scrolls the sheet */
-  touch-action: pan-y;
+  color: var(--ink);
+  font: 400 17px var(--ui);
+  letter-spacing: -0.01em;
+  caret-color: var(--coral);
 }
 
-.amount-slider input::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--track);
+.cell input::placeholder {
+  color: #7C8783;
 }
 
-.amount-slider input::-moz-range-track {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--track);
-}
-
-.amount-slider input::-webkit-slider-thumb {
-  width: var(--thumb);
-  height: var(--thumb);
-  margin-top: -11px;
-  appearance: none;
-  border: none;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.2);
-  transition: transform 0.18s var(--ease), box-shadow 0.18s;
-}
-
-.amount-slider input::-moz-range-thumb {
-  width: var(--thumb);
-  height: var(--thumb);
-  border: none;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.2);
-  transition: transform 0.18s var(--ease), box-shadow 0.18s;
-}
-
-.amount-slider input:active::-webkit-slider-thumb {
-  transform: scale(1.14);
-}
-
-.amount-slider input:active::-moz-range-thumb {
-  transform: scale(1.14);
-}
-
-.amount-slider input:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.5), 0 4px 10px rgba(0, 0, 0, 0.2);
-}
-
-.amount-slider input:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.5), 0 4px 10px rgba(0, 0, 0, 0.2);
-}
-
-.amount-marks {
-  position: relative;
-  height: 14px;
-  margin: 0 14px;
-  color: var(--ink-faint);
-  font: 500 11px/14px var(--mono);
-}
-
-.amount-marks span {
-  position: absolute;
-  transform: translateX(-50%);
+.cell:has(> input:focus-visible) {
+  box-shadow: 0 0 0 2px rgba(255, 107, 74, 0.55);
 }
 
 /* One row that scrolls sideways, to the edge of the sheet */
 .suggestions {
   display: flex;
   gap: 8px;
-  margin: 10px -20px 0;
-  padding: 2px 20px;
+  margin: 10px -16px 0;
+  padding: 2px 16px;
   overflow-x: auto;
 }
 
 .suggestion-chip {
   min-height: 38px;
-  padding: 0 14px;
+  padding: 0 16px;
   flex-shrink: 0;
-  border: 1px solid var(--line-paper);
-  border-radius: 12px;
-  background: none;
-  color: var(--ink-soft);
-  font: 500 13px var(--font-inter), 'Inter', sans-serif;
+  border: none;
+  border-radius: 100px;
+  background: rgba(118, 124, 121, 0.14);
+  color: var(--ink);
+  font: 500 15px var(--ui);
+  letter-spacing: -0.01em;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: opacity 0.15s, background-color 0.15s;
+}
+
+.suggestion-chip:active {
+  opacity: 0.5;
 }
 
 .layout-desktop .suggestions {
@@ -2232,98 +2294,135 @@ summary {
 .cat-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  padding: 14px 6px 12px;
 }
 
 .cat-chip {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 66px;
-  border: 1.5px solid var(--line-paper);
-  border-radius: 16px;
-  background: #fff;
+  gap: 7px;
+  padding: 0;
+  border: none;
+  background: none;
   color: var(--ink-soft);
-  font: 600 12px var(--font-inter), 'Inter', sans-serif;
+  font: 500 12.5px var(--ui);
   letter-spacing: -0.02em;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s, transform 0.15s var(--ease);
+}
+
+.cat-chip span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--cat-soft);
+  color: var(--cat);
+  transition: background-color 0.25s, color 0.25s, transform 0.35s var(--glide);
 }
 
 .cat-chip.active {
-  border-color: transparent;
+  color: var(--ink);
+  font-weight: 600;
 }
 
+.cat-chip.active span {
+  background: var(--cat);
+  color: #fff;
+}
+
+.cat-chip:active span {
+  transform: scale(0.9);
+}
+
+/* ---------- People ---------- */
 .people-grid {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 2px;
+  padding: 14px 8px 12px;
+  overflow-x: auto;
 }
 
-.person-chip {
+.person {
+  display: flex;
+  flex: 1 0 78px;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  max-width: 100px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.person-face {
+  position: relative;
+  transition: transform 0.35s var(--glide), opacity 0.2s;
+}
+
+.person:not(.active) .person-face {
+  opacity: 0.42;
+}
+
+.person:active .person-face {
+  transform: scale(0.9);
+}
+
+.person-check {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px 0 7px;
-  border: 1.5px solid var(--line-paper);
-  border-radius: 100px;
-  background: #fff;
-  color: var(--ink-soft);
-  font: 600 13.5px var(--font-inter), 'Inter', sans-serif;
-  cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s, transform 0.15s var(--ease);
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #DB4B2A;
+  color: #fff;
+  transform: scale(0);
+  transition: transform 0.35s var(--glide);
 }
 
-.person-chip:not(.active) .avatar {
-  opacity: 0.55;
+.person.active .person-check {
+  transform: none;
 }
 
-.person-chip.active {
-  border-color: var(--coral);
-  background: var(--coral-soft);
+.person-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font: 400 13px/1.25 var(--ui);
+  letter-spacing: -0.01em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.person.active .person-name {
   color: var(--ink);
-}
-
-:is(.cat-chip, .person-chip, .suggestion-chip):active {
-  transform: scale(0.96);
-}
-
-@media (hover: hover) {
-  :is(.cat-chip, .person-chip):hover:not(.active),
-  .suggestion-chip:hover { background: var(--paper-soft); }
-}
-
-.split-note {
-  margin-top: 10px;
-  color: var(--ink-soft);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.split-note b {
-  font: 700 13px var(--mono);
-}
-
-.split-note.is-off {
-  color: #A92742;
-}
-
-.payer-amounts {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 14px;
+  font-weight: 600;
 }
 
 .payer-row {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 600;
+  gap: 4px;
+  padding-left: 16px;
+  font: 400 17px var(--ui);
+  letter-spacing: -0.01em;
+}
+
+.payer-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 16px;
+  height: 0.5px;
+  background: rgba(18, 48, 45, 0.22);
 }
 
 .payer-name {
@@ -2331,22 +2430,44 @@ summary {
   min-width: 0;
 }
 
-.payer-row .amount-input-wrap {
-  width: 136px;
+.payer-row .cur {
+  color: var(--ink-faint);
+}
+
+.payer-row input {
+  box-sizing: content-box;
+  padding: 0 16px 0 2px;
+  font-weight: 600;
+}
+
+.split-note {
+  margin: 8px 16px 0;
+  color: var(--ink-soft);
+  font: 400 14px/1.4 var(--ui);
+}
+
+.split-note b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.split-note.is-off,
+.split-note.is-off b {
+  color: #C02419;
 }
 
 .error-msg {
   margin-bottom: 10px;
-  color: #A92742;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.4;
+  color: #C02419;
+  font: 500 15px/1.35 var(--ui);
+  text-align: center;
 }
 
 @media (max-width: 359px) {
-  .sheet-body { padding-inline: 14px; }
-  .cat-grid { gap: 4px; }
-  .cat-chip { font-size: 11px; letter-spacing: -0.03em; }
+  .cat-grid { padding-inline: 2px; }
+  .cat-chip { font-size: 11.5px; letter-spacing: -0.03em; }
+  .cat-chip span { width: 46px; height: 46px; }
+  .amount-value { font-size: 52px; }
 }
 
 /* ================= SECTION HEADERS ================= */

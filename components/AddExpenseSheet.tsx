@@ -1,14 +1,13 @@
 'use client';
 
-import { useState, useEffect, useId, useRef, type CSSProperties, type FormEvent, type PointerEvent } from 'react';
+import { useState, useCallback, useEffect, useId, useRef, type CSSProperties, type FormEvent, type PointerEvent } from 'react';
 import { Member, ExpenseForm, CategoryKey, Expense } from '@/lib/types';
-import { CATEGORIES } from '@/lib/constants';
 import { money } from '@/lib/helpers';
 import { newForm } from '@/lib/data';
 import { FiX, FiLoader } from 'react-icons/fi';
-import AmountSlider from './AmountSlider';
-import Avatar from './Avatar';
-import CategoryIcon from './CategoryIcon';
+import AmountField from './AmountField';
+import CategoryPicker from './CategoryPicker';
+import PeoplePicker from './PeoplePicker';
 
 const SUGGESTIONS: Record<CategoryKey, string[]> = {
   food: [
@@ -67,6 +66,12 @@ function formFromExpense(e: Expense, members: Member[]): ExpenseForm {
   };
 }
 
+/** Adds or removes someone, but never the last one */
+function toggled(ids: string[], id: string): string[] {
+  if (!ids.includes(id)) return [...ids, id];
+  return ids.length > 1 ? ids.filter((x) => x !== id) : ids;
+}
+
 export default function AddExpenseSheet({
   open,
   members,
@@ -111,21 +116,27 @@ export default function AddExpenseSheet({
     };
   }, [open, onClose]);
 
-  // The sheet can be pulled down to close it, as its handle suggests
-  const dragStart = useRef(0);
+  // The sheet can be pulled down to close it, slowly past a point or with a quick flick
+  const pull = useRef({ start: 0, last: 0, time: 0, speed: 0 });
   const [drag, setDrag] = useState<number | null>(null);
   const dragProps = {
     onPointerDown: (e: PointerEvent) => {
       if (e.pointerType === 'mouse' || (e.target as Element).closest('button')) return;
       e.currentTarget.setPointerCapture(e.pointerId);
-      dragStart.current = e.clientY;
+      pull.current = { start: e.clientY, last: e.clientY, time: e.timeStamp, speed: 0 };
       setDrag(0);
     },
     onPointerMove: (e: PointerEvent) => {
-      if (drag !== null) setDrag(Math.max(0, e.clientY - dragStart.current));
+      if (drag === null) return;
+      const { start, last, time } = pull.current;
+      const speed = (e.clientY - last) / Math.max(1, e.timeStamp - time); // pixels per millisecond
+      pull.current = { start, last: e.clientY, time: e.timeStamp, speed };
+      setDrag(Math.max(0, e.clientY - start));
     },
-    onPointerUp: () => {
-      if (drag !== null && drag > 90) onClose();
+    onPointerUp: (e: PointerEvent) => {
+      if (drag === null) return;
+      const distance = e.clientY - pull.current.start;
+      if (distance > 110 || (distance > 30 && pull.current.speed > 0.5)) onClose();
       setDrag(null);
     },
     onPointerCancel: () => setDrag(null),
@@ -137,27 +148,17 @@ export default function AddExpenseSheet({
     setForm((prev) => ({ ...prev, ...patch }));
   }
 
-  function togglePayer(id: string) {
-    const current = form.payerIds;
-    if (current.includes(id)) {
-      if (current.length > 1) {
-        updateForm({ payerIds: current.filter((x) => x !== id) });
-      }
-    } else {
-      updateForm({ payerIds: [...current, id] });
-    }
-  }
+  const selectCategory = useCallback((category: CategoryKey) => {
+    setForm((f) => ({ ...f, category }));
+  }, []);
 
-  function toggleSplit(id: string) {
-    const current = form.splitIds;
-    if (current.includes(id)) {
-      if (current.length > 1) {
-        updateForm({ splitIds: current.filter((x) => x !== id) });
-      }
-    } else {
-      updateForm({ splitIds: [...current, id] });
-    }
-  }
+  // Stable, so the faces are not drawn again for every step of the slider
+  const togglePayer = useCallback((id: string) => {
+    setForm((f) => ({ ...f, payerIds: toggled(f.payerIds, id) }));
+  }, []);
+  const toggleSplit = useCallback((id: string) => {
+    setForm((f) => ({ ...f, splitIds: toggled(f.splitIds, id) }));
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -241,71 +242,35 @@ export default function AddExpenseSheet({
         <form className="sheet-form" onSubmit={handleSubmit} noValidate>
           <div className="sheet-head" {...dragProps}>
             <div className="sheet-handle" />
-            <div className="sheet-title">{heading}</div>
+            <h2 className="sheet-title">{heading}</h2>
             <button type="button" className="close-x" onClick={onClose} aria-label="Close">
-              <FiX size={18} strokeWidth={2.5} />
+              <span><FiX size={16} strokeWidth={3} /></span>
             </button>
           </div>
 
           <div className="sheet-body">
+            <AmountField
+              id={`${ids}-amount`}
+              inputRef={amountRef}
+              value={form.amount}
+              onChange={(amount) => updateForm({ amount })}
+            />
+
+            <CategoryPicker selected={form.category} onSelect={selectCategory} />
+
             <div className="field">
-              <label className="field-label" htmlFor={`${ids}-amount`}>Amount</label>
-              <div className="amount-input-wrap amount-input-wrap--big">
-                <span className="cur">৳</span>
+              <label className="field-label" htmlFor={`${ids}-title`}>What was it for?</label>
+              <div className="cell">
                 <input
-                  ref={amountRef}
-                  id={`${ids}-amount`}
-                  type="number"
-                  step="any"
-                  placeholder="0"
-                  value={form.amount}
-                  onChange={(e) => updateForm({ amount: e.target.value })}
-                  onWheel={(e) => e.currentTarget.blur()} // scrolling must not change the amount
-                  inputMode="decimal"
+                  id={`${ids}-title`}
+                  type="text"
+                  placeholder={`${suggestions[0]} (optional)`}
+                  value={form.title}
+                  onChange={(e) => updateForm({ title: e.target.value })}
                   autoComplete="off"
+                  enterKeyHint="done"
                 />
               </div>
-              <AmountSlider
-                amount={total}
-                onChange={(amount) => updateForm({ amount: amount === 0 ? '' : String(amount) })}
-              />
-            </div>
-
-            <div className="field">
-              <div className="field-label" id={`${ids}-category`}>Category</div>
-              <div className="cat-grid" role="group" aria-labelledby={`${ids}-category`}>
-                {(Object.entries(CATEGORIES) as [CategoryKey, typeof CATEGORIES[CategoryKey]][]).map(([key, c]) => {
-                  const active = form.category === key;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      className={`cat-chip ${active ? 'active' : ''}`}
-                      style={active ? { background: c.bg, color: 'var(--ink)', boxShadow: `inset 0 0 0 2px ${c.color}` } : undefined}
-                      aria-pressed={active}
-                      onClick={() => updateForm({ category: key })}
-                    >
-                      <span style={{ color: c.color }}><CategoryIcon category={key} size={20} /></span>
-                      {c.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="field">
-              <label className="field-label" htmlFor={`${ids}-title`}>
-                <span>What was it for? <span className="optional">optional</span></span>
-              </label>
-              <input
-                id={`${ids}-title`}
-                type="text"
-                placeholder={suggestions[0]}
-                value={form.title}
-                onChange={(e) => updateForm({ title: e.target.value })}
-                autoComplete="off"
-                enterKeyHint="done"
-              />
               {!form.title && (
                 <div className="suggestions">
                   {suggestions.map((s) => (
@@ -319,59 +284,48 @@ export default function AddExpenseSheet({
 
             <div className="field">
               <div className="field-label" id={`${ids}-payers`}>Who paid?</div>
-              <div className="people-grid" role="group" aria-labelledby={`${ids}-payers`}>
-                {members.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={`person-chip ${form.payerIds.includes(m.id) ? 'active' : ''}`}
-                    aria-pressed={form.payerIds.includes(m.id)}
-                    onClick={() => togglePayer(m.id)}
-                  >
-                    <Avatar member={m} size={28} />
-                    <span>{m.name}</span>
-                  </button>
-                ))}
+              <div className="cell">
+                <PeoplePicker
+                  members={members}
+                  selected={form.payerIds}
+                  onToggle={togglePayer}
+                  labelledBy={`${ids}-payers`}
+                />
+                {multiPayer && form.payerIds.map((id) => {
+                  const m = members.find((mb) => mb.id === id);
+                  if (!m) return null;
+                  return (
+                    <label key={id} className="payer-row">
+                      <span className="payer-name">{m.name}</span>
+                      <span className="cur">৳</span>
+                      <input
+                        type="number"
+                        step="any"
+                        placeholder="0"
+                        value={form.payerAmounts[id] || ''}
+                        onChange={(e) => updateForm({
+                          payerAmounts: { ...form.payerAmounts, [id]: e.target.value },
+                        })}
+                        onWheel={(e) => e.currentTarget.blur()}
+                        // As wide as the number, so the ৳ stays next to it
+                        style={{ width: `${Math.max(1, (form.payerAmounts[id] || '').length) + 0.2}ch` }}
+                        inputMode="decimal"
+                        autoComplete="off"
+                      />
+                    </label>
+                  );
+                })}
               </div>
               {multiPayer && (
-                <>
-                  <div className="payer-amounts">
-                    {form.payerIds.map((id) => {
-                      const m = members.find((mb) => mb.id === id);
-                      if (!m) return null;
-                      return (
-                        <label key={id} className="payer-row">
-                          <Avatar member={m} size={32} />
-                          <span className="payer-name">{m.name}</span>
-                          <span className="amount-input-wrap">
-                            <span className="cur">৳</span>
-                            <input
-                              type="number"
-                              step="any"
-                              placeholder="0"
-                              value={form.payerAmounts[id] || ''}
-                              onChange={(e) => updateForm({
-                                payerAmounts: { ...form.payerAmounts, [id]: e.target.value },
-                              })}
-                              onWheel={(e) => e.currentTarget.blur()}
-                              inputMode="decimal"
-                              autoComplete="off"
-                            />
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                  <div className={`split-note${left < 0 ? ' is-off' : ''}`} role="status">
-                    {total === 0 || assigned === 0
-                      ? 'Make sure amounts add up to the total.'
-                      : left > 0
-                        ? <><b>{money(left)}</b> left to assign</>
-                        : left < 0
-                          ? <><b>{money(-left)}</b> more than the total</>
-                          : 'Adds up to the total.'}
-                  </div>
-                </>
+                <div className={`split-note${left < 0 ? ' is-off' : ''}`} role="status">
+                  {total === 0 || assigned === 0
+                    ? 'Make sure amounts add up to the total.'
+                    : left > 0
+                      ? <><b>{money(left)}</b> left to assign</>
+                      : left < 0
+                        ? <><b>{money(-left)}</b> more than the total</>
+                        : 'Adds up to the total.'}
+                </div>
               )}
             </div>
 
@@ -384,19 +338,13 @@ export default function AddExpenseSheet({
                   </button>
                 )}
               </div>
-              <div className="people-grid" role="group" aria-labelledby={`${ids}-split`}>
-                {members.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={`person-chip ${form.splitIds.includes(m.id) ? 'active' : ''}`}
-                    aria-pressed={form.splitIds.includes(m.id)}
-                    onClick={() => toggleSplit(m.id)}
-                  >
-                    <Avatar member={m} size={28} />
-                    <span>{m.name}</span>
-                  </button>
-                ))}
+              <div className="cell">
+                <PeoplePicker
+                  members={members}
+                  selected={form.splitIds}
+                  onToggle={toggleSplit}
+                  labelledBy={`${ids}-split`}
+                />
               </div>
               <div className="split-note">
                 {total > 0 && splitCount > 1
@@ -410,7 +358,7 @@ export default function AddExpenseSheet({
             {error && <div className="error-msg" role="alert">{error}</div>}
             <button type="submit" className="btn btn--wide submit-btn" disabled={submitting}>
               {submitting ? (
-                <FiLoader size={16} className="spin" />
+                <FiLoader size={18} className="spin" />
               ) : (
                 editingExpense ? 'Save Changes' : 'Add Expense'
               )}
