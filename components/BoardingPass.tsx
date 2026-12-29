@@ -51,6 +51,7 @@ function BoardingPass({ tripName, members, expenses, code }: BoardingPassProps) 
               <span className="cur">৳</span>
               <NumberFlow
                 value={mounted ? Math.round(spent) : 0}
+                locales="en-US"
                 format={{ useGrouping: true }}
                 spinTiming={{ duration: 800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
                 opacityTiming={{ duration: 350, easing: 'ease-out' }}
