@@ -5,7 +5,9 @@ import { FiAlertCircle, FiClock, FiCopy, FiEdit2, FiTrash2 } from 'react-icons/f
 import { Expense, Member } from '@/lib/types';
 import { CATEGORIES } from '@/lib/constants';
 import { money, relTime } from '@/lib/helpers';
+import { categoryName } from '@/lib/tripTypes';
 import { useMinute } from '@/lib/useMinute';
+import { useTripType } from '@/lib/useTripType';
 import { MiniAvatar } from './Avatar';
 import CategoryIcon from './CategoryIcon';
 import SwipeRow from './SwipeRow';
@@ -25,6 +27,7 @@ interface ExpenseCardProps {
 
 function ExpenseCard({ expense, members, expanded = false, onToggle, ...details }: ExpenseCardProps) {
   useMinute();
+  const tripType = useTripType();
   // The details stay until the closing animation is over
   const [showDetails, setShowDetails] = useState(expanded);
   if (expanded && !showDetails) setShowDetails(true);
@@ -51,7 +54,7 @@ function ExpenseCard({ expense, members, expanded = false, onToggle, ...details 
           <span className="exp-amount">{money(expense.amount)}</span>
         </span>
         <span className="exp-meta">
-          <span>{cat.label}</span>
+          <span>{categoryName(tripType, expense.category)}</span>
           <span className="meta-sep" />
           <span className="mini-avatars">
             {payers.map((p) => (

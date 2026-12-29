@@ -1,6 +1,8 @@
 import { memo, type CSSProperties } from 'react';
 import { CATEGORIES } from '@/lib/constants';
+import { categoryName } from '@/lib/tripTypes';
 import { CategoryInfo, CategoryKey } from '@/lib/types';
+import { useTripType } from '@/lib/useTripType';
 import CategoryIcon from './CategoryIcon';
 
 interface CategoryPickerProps {
@@ -9,6 +11,8 @@ interface CategoryPickerProps {
 }
 
 function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
+  const tripType = useTripType();
+
   return (
     <div className="cell cat-grid" role="group" aria-label="Category">
       {(Object.entries(CATEGORIES) as [CategoryKey, CategoryInfo][]).map(([key, c]) => (
@@ -21,7 +25,7 @@ function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
           onClick={() => onSelect(key)}
         >
           <span><CategoryIcon category={key} size={20} /></span>
-          {c.label}
+          {categoryName(tripType, key)}
         </button>
       ))}
     </div>

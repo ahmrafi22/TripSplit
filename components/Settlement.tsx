@@ -1,7 +1,9 @@
 import { FiArrowRight, FiCheckCircle } from 'react-icons/fi';
 import { CATEGORIES } from '@/lib/constants';
 import { balances, computeSettlements, money, spendingByCategory, totalSpent } from '@/lib/helpers';
+import { categoryName } from '@/lib/tripTypes';
 import { CategoryKey, Expense, Member } from '@/lib/types';
+import { useTripType } from '@/lib/useTripType';
 import Avatar from './Avatar';
 import CategoryIcon from './CategoryIcon';
 import EmptyState from './EmptyState';
@@ -103,6 +105,7 @@ export function SettlementPlan({ members, expenses, userId, notice }: Props & { 
 }
 
 export function CategoryBreakdown({ expenses }: { expenses: Expense[] }) {
+  const tripType = useTripType();
   const cats = spendingByCategory(expenses);
   if (cats.length === 0) return null;
   const total = totalSpent(expenses);
@@ -125,7 +128,7 @@ export function CategoryBreakdown({ expenses }: { expenses: Expense[] }) {
               </div>
               <div className="cat-bar-info">
                 <div className="cat-bar-top">
-                  {cat.label} <small>{Math.round(share)}%</small>
+                  {categoryName(tripType, key as CategoryKey)} <small>{Math.round(share)}%</small>
                   <span className="cat-bar-amount">{money(amount)}</span>
                 </div>
                 <div className="cat-bar-track">
