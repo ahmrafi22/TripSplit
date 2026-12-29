@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { TripRow } from '@/lib/types';
+import { TripRow, TripType } from '@/lib/types';
 import { FiPlus, FiLogIn, FiLogOut, FiCopy, FiCheck, FiLoader, FiTrash2, FiChevronRight, FiMinus } from 'react-icons/fi';
 import { ask } from '@/lib/dialog';
 import { going, useEntrance } from '@/lib/entrance';
@@ -20,6 +20,7 @@ import SwipeRow from '@/components/SwipeRow';
 import SyncBar from '@/components/SyncBar';
 import { titleIsGone } from '@/components/TabPages';
 import TopBar from '@/components/TopBar';
+import TripTypePicker from '@/components/TripTypePicker';
 
 export default function TripsPage() {
   const router = useRouter();
@@ -31,6 +32,7 @@ export default function TripsPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [showJoin, setShowJoin] = useState(false);
   const [newName, setNewName] = useState('');
+  const [newType, setNewType] = useState<TripType | null>(null);
   const [joinCode, setJoinCode] = useState('');
   const [creating, setCreating] = useState(false);
   const [joining, setJoining] = useState(false);
@@ -80,7 +82,7 @@ export default function TripsPage() {
       const res = await fetch('/api/trips', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: newName.trim() }),
+        body: JSON.stringify({ name: newName.trim(), type: newType }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -91,6 +93,7 @@ export default function TripsPage() {
       setCreatedCode(data.trip.code);
       await saveTripList([data.trip, ...(getState().trips ?? [])]);
       setNewName('');
+      setNewType(null);
       setShowCreate(false);
       setCreating(false);
     } catch {
@@ -221,7 +224,7 @@ export default function TripsPage() {
           </div>
 
           {showCreate && (
-            <form className="trips-form" onSubmit={handleCreate}>
+            <form className="trips-form trips-form--create" onSubmit={handleCreate}>
               <input
                 type="text"
                 placeholder="Trip name"
@@ -232,7 +235,8 @@ export default function TripsPage() {
                 onChange={(e) => setNewName(e.target.value)}
                 autoFocus
               />
-              <button type="submit" className="btn" disabled={creating || !newName.trim()}>
+              <TripTypePicker selected={newType} onSelect={setNewType} />
+              <button type="submit" className="btn btn--wide" disabled={creating || !newName.trim()}>
                 {creating ? <FiLoader size={16} className="spin" /> : 'Create'}
               </button>
             </form>
