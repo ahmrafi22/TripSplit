@@ -4,43 +4,12 @@ import { useState, useCallback, useEffect, useId, useRef, type CSSProperties, ty
 import { Member, ExpenseForm, CategoryKey, Expense } from '@/lib/types';
 import { money } from '@/lib/helpers';
 import { newForm } from '@/lib/data';
+import { suggestionsFor } from '@/lib/tripTypes';
+import { useTripType } from '@/lib/useTripType';
 import { FiX, FiLoader } from 'react-icons/fi';
 import AmountField from './AmountField';
 import CategoryPicker from './CategoryPicker';
 import PeoplePicker from './PeoplePicker';
-
-const SUGGESTIONS: Record<CategoryKey, string[]> = {
-  food: [
-    'Breakfast at the cafe',
-    'Lunch by the beach',
-    'Dinner at a local restaurant',
-    'Street food snacks',
-  ],
-  transport: [
-    'CNG ride to the falls',
-    'Bus tickets for the group',
-    'Shared Uber to the spot',
-    'Ferry crossing',
-  ],
-  hotel: [
-    'Hotel room for two nights',
-    'Resort booking deposit',
-    'Airbnb for the weekend',
-    'Hostel beds for the group',
-  ],
-  shopping: [
-    'Souvenirs from the market',
-    'Handicraft gifts',
-    'Local spices & tea',
-    'T-shirt from the gift shop',
-  ],
-  fun: [
-    'Boat ride on the river',
-    'Entry tickets to the park',
-    'Guide for the day hike',
-    'Camera rental for photos',
-  ],
-};
 
 interface AddExpenseSheetProps {
   open: boolean;
@@ -142,7 +111,8 @@ export default function AddExpenseSheet({
     onPointerCancel: () => setDrag(null),
   };
 
-  const suggestions = SUGGESTIONS[form.category] || SUGGESTIONS.food;
+  const tripType = useTripType();
+  const suggestions = suggestionsFor(tripType, form.category);
 
   function updateForm(patch: Partial<ExpenseForm>) {
     setForm((prev) => ({ ...prev, ...patch }));
@@ -163,7 +133,8 @@ export default function AddExpenseSheet({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const total = parseFloat(form.amount);
-    const title = form.title.trim() || suggestions[Math.floor(Math.random() * suggestions.length)];
+    // Without a title, save the one the empty field shows
+    const title = form.title.trim() || suggestionsFor(tripType, form.category)[0];
     if (!Number.isFinite(total) || total <= 0) {
       setError('Enter a valid amount.');
       return;
