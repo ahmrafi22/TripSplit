@@ -31,6 +31,9 @@ export interface Trip {
 
 export type CategoryKey = 'food' | 'transport' | 'hotel' | 'shopping' | 'fun';
 
+export type TripType =
+  | 'sea' | 'hills' | 'mountain' | 'haor' | 'forest' | 'tea' | 'heritage' | 'village' | 'city';
+
 export interface CategoryInfo {
   label: string;
   color: string;
@@ -81,5 +84,7 @@ export interface TripRow {
   code: string;
   created_by: string;
   created_at: string;
+  /** Empty for older trips and for trips that fit none of the types */
+  type?: TripType | null;
   member_count?: number;
 }
