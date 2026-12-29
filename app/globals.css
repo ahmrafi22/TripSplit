@@ -251,6 +251,51 @@ summary {
   color: var(--on-dark-3);
 }
 
+/* ================= SWIPE ACTIONS ================= */
+.swipe-actions {
+  display: none;
+}
+
+@media (hover: none) {
+  .swipe {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+  }
+
+  .swipe-main {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .swipe-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px 0 6px;
+    scroll-snap-align: end;
+  }
+}
+
+.swipe-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: none;
+  border-radius: 50%;
+  background: #6B7F7A;
+  color: #fff;
+  cursor: pointer;
+}
+
+.swipe-btn--delete {
+  background: var(--red);
+}
+
 /* ================= FRAME ================= */
 .frame {
   width: 100%;
