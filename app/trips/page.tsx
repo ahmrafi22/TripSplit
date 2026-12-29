@@ -3,8 +3,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { TripRow } from '@/lib/types';
-import { FiPlus, FiLogIn, FiLogOut, FiCopy, FiCheck, FiLoader, FiTrash2, FiArrowRight } from 'react-icons/fi';
+import { FiPlus, FiLogIn, FiLogOut, FiCopy, FiCheck, FiLoader, FiTrash2, FiChevronRight, FiMinus } from 'react-icons/fi';
 import { ask } from '@/lib/dialog';
+import { going, useEntrance } from '@/lib/entrance';
 import { avatarColor } from '@/lib/helpers';
 import { useCopy } from '@/lib/useCopy';
 import { logout } from '@/lib/account';
@@ -15,7 +16,9 @@ import { useAccount } from '@/lib/offline/useAccount';
 import Logo from '@/components/Logo';
 import InstallCard from '@/components/InstallCard';
 import RandomLetterSwap from '@/components/RandomLetterSwap';
+import SwipeRow from '@/components/SwipeRow';
 import SyncBar from '@/components/SyncBar';
+import { titleIsGone } from '@/components/TabPages';
 import TopBar from '@/components/TopBar';
 
 export default function TripsPage() {
@@ -36,6 +39,9 @@ export default function TripsPage() {
   const [createdCode, setCreatedCode] = useState<string | null>(null);
   const { copied, copy } = useCopy();
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const entrance = useEntrance();
 
   const fetchTrips = useCallback(async () => {
     try {
@@ -123,6 +129,11 @@ export default function TripsPage() {
     if (!(await copy(code))) setError('Could not copy. Select the code and copy it manually.');
   }
 
+  function openTrip(id: string) {
+    going('push');
+    router.push(`/trips/${id}`);
+  }
+
   async function handleLogout() {
     if (await logout()) router.push('/join');
   }
@@ -160,8 +171,14 @@ export default function TripsPage() {
   return (
     <div className="trips-frame">
       <meta name="theme-color" content="#0F3330" />
-      <div className="app">
-        <TopBar avatarUrl={user?.avatar_url} userName={user?.name} color={user ? avatarColor(user.id) : undefined}>
+      <div className="app" data-enter={entrance}>
+        <TopBar
+          avatarUrl={user?.avatar_url}
+          userName={user?.name}
+          color={user ? avatarColor(user.id) : undefined}
+          title="Your Trips"
+          titleVisible={scrolled}
+        >
           <button className="icon-btn" onClick={handleLogout} aria-label="Log out" title="Log out">
             <FiLogOut size={16} />
           </button>
@@ -169,10 +186,15 @@ export default function TripsPage() {
 
         <SyncBar />
 
-        <div className="scroll">
+        <div className="scroll" onScroll={(e) => setScrolled(titleIsGone(e))}>
           <div className="trips-header">
-            <h1 className="trips-title">Your Trips</h1>
-            <p className="trips-sub">{trips.length} trip{trips.length !== 1 ? 's' : ''}</p>
+            <div>
+              <h1 className="trips-title">Your Trips</h1>
+              <p className="trips-sub">{trips.length} trip{trips.length !== 1 ? 's' : ''}</p>
+            </div>
+            {trips.some((t) => t.created_by === user?.id) && (
+              <button className="text-btn" onClick={() => setEditing((e) => !e)}>{editing ? 'Done' : 'Edit'}</button>
+            )}
           </div>
 
           {(error || loadError) && <p className="trips-error" role="alert">{error || loadError}</p>}
@@ -239,14 +261,14 @@ export default function TripsPage() {
           <div className="trips-list">
             {endedTrips.map((ended) => (
               <div key={ended.id} className="trip-card">
-                <button className="trip-card-main" onClick={() => router.push(`/trips/${ended.id}`)}>
+                <button className="trip-card-main" onClick={() => openTrip(ended.id)}>
                   <div className="trip-card-body">
                     <div className="trip-card-name">{ended.name}</div>
                     <div className="trip-card-meta trip-card-meta--ended">
                       No longer available &middot; {ended.unsent} unsent change{ended.unsent !== 1 ? 's' : ''}
                     </div>
                   </div>
-                  <FiArrowRight className="trip-card-arrow" size={16} />
+                  <FiChevronRight className="trip-card-arrow" size={18} />
                 </button>
               </div>
             ))}
@@ -257,12 +279,9 @@ export default function TripsPage() {
                 <div className="trips-empty-sub">Create a trip or join one with a code.</div>
               </div>
             ) : (
-              trips.map((trip) => (
-                <div key={trip.id} className="trip-card">
-                  <button
-                    className="trip-card-main"
-                    onClick={() => router.push(`/trips/${trip.id}`)}
-                  >
+              trips.map((trip) => {
+                const row = (
+                  <button className="trip-card-main" onClick={() => openTrip(trip.id)}>
                     <div className="trip-card-body">
                       <div className="trip-card-name">{trip.name}</div>
                       <div className="trip-card-meta">
@@ -271,25 +290,38 @@ export default function TripsPage() {
                         <span>{trip.member_count} member{trip.member_count !== 1 ? 's' : ''}</span>
                       </div>
                     </div>
-                    <FiArrowRight className="trip-card-arrow" size={16} />
+                    {deleting === trip.id
+                      ? <FiLoader className="trip-card-arrow spin" size={18} />
+                      : <FiChevronRight className="trip-card-arrow" size={18} />}
                   </button>
-                  {trip.created_by === user?.id && (
+                );
+                // Only whoever made a trip can delete it
+                if (trip.created_by !== user?.id) return <div key={trip.id} className="trip-card">{row}</div>;
+
+                const remove = () => handleDelete(trip.id, trip.name);
+                return (
+                  <div key={trip.id} className="trip-card">
                     <button
-                      className="trip-card-delete"
-                      onClick={(e) => { e.stopPropagation(); handleDelete(trip.id, trip.name); }}
-                      disabled={deleting === trip.id}
-                      title="Delete trip"
+                      className="trip-card-minus"
+                      data-visible={editing || undefined}
+                      onClick={remove}
+                      disabled={!editing || deleting === trip.id}
                       aria-label={`Delete ${trip.name}`}
                     >
-                      {deleting === trip.id ? (
-                        <FiLoader size={14} className="spin" />
-                      ) : (
-                        <FiTrash2 size={14} />
-                      )}
+                      <span><FiMinus size={14} strokeWidth={4} /></span>
                     </button>
-                  )}
-                </div>
-              ))
+                    <SwipeRow
+                      actions={(
+                        <button className="swipe-btn swipe-btn--delete" onClick={remove} aria-label={`Delete ${trip.name}`}>
+                          <FiTrash2 size={18} />
+                        </button>
+                      )}
+                    >
+                      {row}
+                    </SwipeRow>
+                  </div>
+                );
+              })
             )}
           </div>
 
