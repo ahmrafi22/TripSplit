@@ -3065,7 +3065,7 @@ summary {
   content: '';
   position: absolute;
   z-index: 1;
-  inset: 0 0 auto 18px;
+  inset: 0 0 auto 68px; /* starts where the names do */
   height: 0.5px;
   background: rgba(255, 255, 255, 0.2);
 }
@@ -3082,7 +3082,7 @@ summary {
   gap: 12px;
   width: 100%;
   min-height: 74px;
-  padding: 13px 14px 13px 18px;
+  padding: 13px 14px;
   border: none;
   background: none;
   color: inherit;
@@ -3095,6 +3095,18 @@ summary {
 .trip-card-main:active {
   background: rgba(255, 255, 255, 0.1);
   transition: none;
+}
+
+.trip-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: var(--type, rgba(255, 255, 255, 0.14));
+  color: #fff;
 }
 
 .trip-card-body {

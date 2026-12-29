@@ -7,6 +7,7 @@ import { FiPlus, FiLogIn, FiLogOut, FiCopy, FiCheck, FiLoader, FiTrash2, FiChevr
 import { ask } from '@/lib/dialog';
 import { going, useEntrance } from '@/lib/entrance';
 import { avatarColor } from '@/lib/helpers';
+import { typeOf } from '@/lib/tripTypes';
 import { useCopy } from '@/lib/useCopy';
 import { logout } from '@/lib/account';
 import { forgetTrip, getState, saveTripList, useOffline } from '@/lib/offline/store';
@@ -20,6 +21,7 @@ import SwipeRow from '@/components/SwipeRow';
 import SyncBar from '@/components/SyncBar';
 import { titleIsGone } from '@/components/TabPages';
 import TopBar from '@/components/TopBar';
+import TripBadge from '@/components/TripBadge';
 import TripTypePicker from '@/components/TripTypePicker';
 
 export default function TripsPage() {
@@ -266,6 +268,7 @@ export default function TripsPage() {
             {endedTrips.map((ended) => (
               <div key={ended.id} className="trip-card">
                 <button className="trip-card-main" onClick={() => openTrip(ended.id)}>
+                  <TripBadge type={null} />
                   <div className="trip-card-body">
                     <div className="trip-card-name">{ended.name}</div>
                     <div className="trip-card-meta trip-card-meta--ended">
@@ -286,6 +289,7 @@ export default function TripsPage() {
               trips.map((trip) => {
                 const row = (
                   <button className="trip-card-main" onClick={() => openTrip(trip.id)}>
+                    <TripBadge type={typeOf(trip)} />
                     <div className="trip-card-body">
                       <div className="trip-card-name">{trip.name}</div>
                       <div className="trip-card-meta">
