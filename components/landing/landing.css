@@ -17,6 +17,7 @@
   width: 100%;
   background: var(--deep);
   color: var(--ink);
+  font-family: var(--font-inter), 'Inter', sans-serif;
   font-size: 17px;
   line-height: 1.5;
   overflow-x: clip;
@@ -47,8 +48,8 @@ html:has(.ld) {
 }
 
 .ld h1,
-.ld h2,
-.ld h3 {
+.ld h2:where(:not(.frame *)),
+.ld h3:where(:not(.frame *)) {
   font-family: var(--display);
   font-weight: 700;
   text-wrap: balance;
@@ -466,6 +467,7 @@ html:has(.ld) {
 }
 
 .ld .frame {
+  font-family: var(--ui);
   width: 100%;
   max-width: none;
   height: 100%;
